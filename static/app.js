@@ -101,10 +101,73 @@ async function refreshStatus() {
   $("#phone-card").hidden = !status.remote;
   $("#demo-banner").hidden = status.mode !== "demo" || status.remote;
   document.querySelectorAll('[data-action="demo"]').forEach((b) => b.hidden = status.remote || b.hidden);
+  showSyncProblems();
   $("#last-sync").textContent = status.mode === "demo"
     ? "Demo data"
     : status.last_sync ? `Synced ${new Date(status.last_sync).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : "";
 }
+
+const shortDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+
+// A bank that stopped updating, or a problem SimpleFIN reported, stays on screen
+// until a sync goes cleanly. Once the bank is reconnected, the next sync fills
+// in what it missed.
+function showSyncProblems() {
+  const banner = $("#sync-banner");
+  const behind = status.behind || [], errors = status.sync_errors || [], dropped = status.dropped || [];
+  banner.hidden = status.remote || (!behind.length && !errors.length && !dropped.length);
+  if (banner.hidden) return;
+  const names = behind.map((a) => `<b>${esc(a.name)}</b>${a.org_name ? ` (${esc(a.org_name)})` : ""}` +
+    (a.synced_through ? ` hasn't updated since ${shortDate(a.synced_through * 1000)}` : " isn't updating"));
+  banner.innerHTML = `<div>
+      ${behind.length ? `<p>${names.join(". ")}. Reconnect it at SimpleFIN Bridge, then press Sync. Penny will fill in the transactions it missed.</p>` : ""}
+      ${errors.length ? `<p class="muted">SimpleFIN says: ${errors.map(esc).join("; ")}</p>` : ""}
+      ${dropped.map(droppedHTML).join("")}
+    </div>
+    ${behind.length || errors.length ? `<a class="btn small" href="https://bridge.simplefin.org" target="_blank" rel="noopener">Open SimpleFIN Bridge</a>` : ""}`;
+}
+
+// An account SimpleFIN stopped sending still counts its last balance. When a
+// bank is reconnected, its accounts come back as new ones, and the money counts
+// twice until the old one is merged into its replacement.
+function droppedHTML(a) {
+  const choices = a.replacements.map((r) =>
+    `<option value="${esc(r.id)}" ${r.id === a.suggested ? "selected" : ""}>${esc(r.name)}</option>`).join("");
+  return `<div class="dropped" data-dropped="${esc(a.id)}" data-name="${esc(a.name)}">
+      <p><b>${esc(a.name)}</b>${a.org_name ? ` (${esc(a.org_name)})` : ""} stopped coming from SimpleFIN after
+        ${shortDate(a.last_seen * 1000)}, but its last balance, ${money(a.balance)}, still counts in your net worth.
+        ${choices ? "If the bank reconnected it as a new account, merge them so it isn't counted twice. Its history moves to the new one." : ""}</p>
+      <div class="row">
+        ${choices ? `<select aria-label="Account that replaced ${esc(a.name)}">${choices}</select>
+          <button class="btn small" data-merge-account>Merge</button>` : ""}
+        <button class="link-btn" data-hide-account>It's closed, hide it</button>
+      </div>
+      <p class="msg"></p>
+    </div>`;
+}
+
+$("#sync-banner").addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-merge-account], [data-hide-account]");
+  if (!btn) return;
+  const box = btn.closest("[data-dropped]"), { dropped: id, name } = box.dataset;
+  const select = box.querySelector("select");
+  const into = select?.selectedOptions[0]?.textContent;
+  const merge = btn.matches("[data-merge-account]");
+  if (!confirm(merge
+    ? `Merge “${name}” into “${into}”? Its transactions and balance history move to “${into}”, and it's removed. Penny makes a backup first.`
+    : `Hide “${name}”? It stops counting in your net worth. Its transactions stay.`)) return;
+  btn.disabled = true;
+  try {
+    await api(merge ? "/api/accounts/merge" : "/api/accounts/hide",
+      { method: "POST", body: merge ? { old_id: id, new_id: select.value } : { id } });
+    await refreshStatus();
+    route();
+  } catch (err) {
+    const msg = box.querySelector(".msg");
+    msg.className = "msg error"; msg.textContent = err.message;
+    btn.disabled = false;
+  }
+});
 
 // ---------- charts ----------
 
@@ -1875,7 +1938,9 @@ async function loadAccounts() {
         title: acc.name,
         meta: [acc.org_name, acc.nickname ? `Bank calls it “${acc.bank_name}”` : ""].filter(Boolean).join(" · "),
         amount: money(acc.balance),
-        amountMeta: acc.available_balance != null && acc.available_balance !== acc.balance ? `${money(acc.available_balance)} available` : "",
+        amountMeta: acc.dropped_after ? `stopped syncing ${shortDate(acc.dropped_after * 1000)}`
+          : acc.behind && acc.balance_date ? `as of ${shortDate(acc.balance_date * 1000)}`
+          : acc.available_balance != null && acc.available_balance !== acc.balance ? `${money(acc.available_balance)} available` : "",
         actions: moreMenu(`Options for ${acc.name}`, [
           menuItem("Rename", `data-rename-account="${esc(acc.id)}" data-name="${esc(acc.name)}" data-bank-name="${esc(acc.bank_name)}"`),
         ]),

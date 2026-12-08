@@ -619,3 +619,7 @@ table.tx { width: 100%; border-collapse: collapse; }
   .budget-figures { grid-column: 1; grid-row: 2; }
   .budget-row .btn { grid-row: 1 / span 2; grid-column: 2; }
 }
+
+/* An account SimpleFIN stopped sending, in the sync banner: merge it or hide it */
+.dropped + .dropped { margin-top: 14px; }
+.dropped .row { gap: 12px; align-items: center; flex-wrap: wrap; }

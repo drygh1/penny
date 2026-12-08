@@ -167,3 +167,57 @@ def test_transactions_can_be_fetched_by_id_past_any_filter(client):
     assert client.get("/api/review", params={"show": "recent"}).json()["items"][-1]["id"] != old["id"]
     rows = client.get("/api/transactions", params={"id": [old["id"]]}).json()
     assert [t["id"] for t in rows] == [old["id"]] and rows[0]["edited"]
+
+
+def test_disconnected_bank_is_flagged_and_caught_up(tmp_path, monkeypatch):
+    """A bank that stops updating keeps its pending charges, shows up as behind,
+    and once reconnected the sync reaches back far enough to fill the gap."""
+    import time
+    from app import db, simplefin, sync
+    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
+    from app.main import app
+    client = TestClient(app, base_url="http://127.0.0.1:8000")
+    day = 86400
+    clock = {"now": int(time.time()) - 40 * day}
+    monkeypatch.setattr(sync.time, "time", lambda: clock["now"])
+    requested = []
+
+    def run(chase_date, chase_txs, errlist=()):
+        accounts = [
+            {"id": "chk", "name": "Checking", "balance": "500", "balance-date": chase_date, "conn_id": "c1",
+             "org": {"name": "Chase"}, "transactions": chase_txs},
+            {"id": "card", "name": "Card", "balance": "-50", "balance-date": clock["now"], "conn_id": "c2",
+             "org": {"name": "Amex"}, "transactions": []},
+        ]
+
+        def fetch(url, start, end=None):
+            requested.append(start)
+            return {"accounts": accounts, "errlist": list(errlist)}
+        monkeypatch.setattr(simplefin, "fetch_accounts", fetch)
+        conn = db.connect()
+        with conn:
+            db.set_setting(conn, "simplefin_access_url", "https://example.invalid")
+        sync.sync(conn)
+
+    t0 = clock["now"]
+    run(t0, [{"id": "p", "posted": t0, "amount": "-9", "description": "COFFEE", "pending": True}])
+
+    # Chase breaks: its data stops at t0 while syncs continue for 30 days.
+    for _ in range(3):
+        clock["now"] += 10 * day
+        run(t0, [], errlist=[{"code": "gen.auth", "msg": "Chase needs attention", "conn_id": "c1"}])
+    status = client.get("/api/status").json()
+    assert [a["name"] for a in status["behind"]] == ["Checking"]
+    assert status["sync_errors"] == ["Chase needs attention"]
+    assert [a["behind"] for a in client.get("/api/accounts").json()["accounts"] if a["id"] == "chk"] == [True]
+    assert db.connect().execute("SELECT pending FROM transactions WHERE description = 'COFFEE'").fetchone()[0] == 1
+
+    # Reconnected: the sync reaches back to where Chase left off, not just 14 days.
+    requested.clear()
+    clock["now"] += 1 * day
+    run(clock["now"], [{"id": "gap", "posted": t0 + 5 * day, "amount": "-20", "description": "LUNCH"}])
+    assert min(requested) <= t0 - sync.OVERLAP_DAYS * day + 1
+    status = client.get("/api/status").json()
+    assert status["behind"] == [] and status["sync_errors"] == []
+    assert db.connect().execute("SELECT COUNT(*) FROM transactions WHERE description = 'LUNCH'").fetchone()[0] == 1

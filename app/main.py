@@ -31,7 +31,7 @@ from pydantic import BaseModel
 from . import auth, backup, db, demo, importer, pdf_statements, remote, simplefin, subscriptions
 from .categorize import (COLOR_SLOTS, FIXED_NAMES, LOCKED_CATEGORIES, NON_SPENDING, categorize, description_key, display_name, is_payment_app,
                          institution_words, normalize_merchant)
-from .sync import (card_money_in, match_transfers, purchase_date, refresh_categories, snapshot_balances, sync, transfer_pairs, upsert_account,
+from .sync import (behind_accounts, card_money_in, dropped_accounts, match_transfers, merge_accounts, purchase_date, refresh_categories, snapshot_balances, sync, transfer_pairs, upsert_account,
                    upsert_transaction)
 
 # Inside the Mac app (PyInstaller), bundled files sit under sys._MEIPASS.
@@ -195,6 +195,11 @@ def status(request: Request, conn=Depends(get_conn)):
         "desktop": DESKTOP,  # the Mac app stops when you quit it, so it has no Stop button
         "remote": not is_local(request),  # on a phone over Meshnet: Mac-only controls are hidden
         "to_review": conn.execute(f"SELECT COUNT(*) FROM ({TX_SELECT}) WHERE NOT reviewed").fetchone()[0],
+        # What went wrong in the last sync, kept until a sync goes cleanly.
+        "sync_errors": json.loads(db.get_setting(conn, "sync_errors") or "[]"),
+        "behind": behind_accounts(conn) if db.get_setting(conn, "simplefin_access_url") else [],
+        # Accounts SimpleFIN stopped sending, usually replaced when the bank was reconnected.
+        "dropped": dropped_accounts(conn),
     }
 
 
@@ -486,6 +491,7 @@ def disconnect(conn=Depends(get_conn)):
     """Forget the SimpleFIN connection. Everything already downloaded is kept."""
     with conn:
         db.set_setting(conn, "simplefin_access_url", None)
+        db.set_setting(conn, "sync_errors", None)
     return {"ok": True}
 
 
@@ -558,6 +564,11 @@ def accounts(conn=Depends(get_conn)):
         "currency, balance, available_balance, balance_date "
         # Biggest balance first, debts after, empty accounts last.
         "FROM accounts WHERE hidden = 0 ORDER BY balance = 0, balance DESC, COALESCE(nickname, name)")]
+    behind = {a["id"] for a in behind_accounts(conn)}
+    dropped = {a["id"]: a["last_seen"] for a in dropped_accounts(conn)}
+    for r in rows:
+        r["behind"] = r["id"] in behind  # the balance is from balance_date, not today
+        r["dropped_after"] = dropped.get(r["id"])  # SimpleFIN stopped sending it after this sync
     assets = sum(r["balance"] for r in rows if r["balance"] > 0)
     debts = sum(r["balance"] for r in rows if r["balance"] < 0)
 
@@ -646,6 +657,35 @@ def rename_account(body: AccountNameBody, conn=Depends(get_conn)):
         fail(Exception("Keep account names to 60 characters or fewer."))
     with conn:
         cur = conn.execute("UPDATE accounts SET nickname = ? WHERE id = ?", (name or None, body.id))
+    if not cur.rowcount:
+        fail(Exception("That account no longer exists."))
+    return {"ok": True}
+
+
+class MergeAccountBody(BaseModel):
+    old_id: str  # an account SimpleFIN stopped sending
+    new_id: str  # the account that replaced it
+
+
+@app.post("/api/accounts/merge")
+def merge_account(body: MergeAccountBody, conn=Depends(get_conn)):
+    """Fold an account SimpleFIN stopped sending into its replacement, so it isn't counted twice."""
+    backup_if_real(conn, "before-merge-accounts")
+    try:
+        return merge_accounts(conn, body.old_id, body.new_id)
+    except ValueError as e:
+        fail(e)
+
+
+class HideAccountBody(BaseModel):
+    id: str
+
+
+@app.post("/api/accounts/hide")
+def hide_account(body: HideAccountBody, conn=Depends(get_conn)):
+    """Leave a closed account out of net worth. Its transactions stay."""
+    with conn:
+        cur = conn.execute("UPDATE accounts SET hidden = 1 WHERE id = ?", (body.id,))
     if not cur.rowcount:
         fail(Exception("That account no longer exists."))
     return {"ok": True}

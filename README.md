@@ -135,6 +135,7 @@ SimpleFIN only reaches back about 90 days. For older transactions:
 ## Your data is kept safe
 
 - **Everything stays.** Transactions remain in Penny after they're older than SimpleFIN's 90-day window, and after you disconnect.
+- **A bank that disconnects doesn't leave a gap.** If a bank stops updating in SimpleFIN (a password change, a new security prompt), Penny shows a banner naming it, marks its balance "as of" the last update, and keeps its pending charges. Once you reconnect it in SimpleFIN, the next sync reaches back to where it left off (up to 90 days) and fills in what was missed.
 - **Originals are kept.** Every raw SimpleFIN download and every CSV or PDF you import is stored (compressed) in the database, exactly as received.
 - **Automatic backups.** Penny copies its database once a day (when it starts, syncs or imports) and before anything destructive: deleting data, removing an import, deleting a category, or restoring. It keeps 14 daily and 12 monthly copies, plus the last 20 safety copies, in `~/Library/Application Support/Penny/backups`. That folder is outside the project, readable only by you, never synced to a cloud service, and included in Time Machine if you use it.
 - **Restore** any backup from **Settings → Your data → Restore a backup**. The current state is backed up first, so a restore can be undone.

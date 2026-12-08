@@ -22,7 +22,9 @@ CREATE TABLE IF NOT EXISTS accounts (
     balance           REAL NOT NULL DEFAULT 0,
     available_balance REAL,
     balance_date      INTEGER,
-    hidden            INTEGER NOT NULL DEFAULT 0
+    hidden            INTEGER NOT NULL DEFAULT 0,
+    synced_through    INTEGER,                  -- SimpleFIN: when the bank last updated without a problem
+    last_seen         INTEGER                   -- SimpleFIN: the last sync that returned this account
 );
 
 CREATE TABLE IF NOT EXISTS transactions (
@@ -205,8 +207,10 @@ def connect() -> sqlite3.Connection:
     columns = {r["name"] for r in conn.execute("PRAGMA table_info(transactions)")}
     if "affects_balance" not in columns:
         conn.execute("ALTER TABLE transactions ADD COLUMN affects_balance INTEGER NOT NULL DEFAULT 1")
-    if "nickname" not in {r["name"] for r in conn.execute("PRAGMA table_info(accounts)")}:
-        conn.execute("ALTER TABLE accounts ADD COLUMN nickname TEXT")
+    account_columns = {r["name"] for r in conn.execute("PRAGMA table_info(accounts)")}
+    for column in ("nickname TEXT", "synced_through INTEGER", "last_seen INTEGER"):
+        if column.split()[0] not in account_columns:
+            conn.execute(f"ALTER TABLE accounts ADD COLUMN {column}")
     # The Review page starts with the last 30 days; older history counts as checked.
     if get_setting(conn, "review_since") is None:
         with conn:
@@ -277,6 +281,7 @@ def clear_financial_data(conn):
     for table in ("transactions", "balance_snapshots", "accounts"):
         conn.execute(f"DELETE FROM {table}")
     set_setting(conn, "last_sync", None)
+    set_setting(conn, "sync_errors", None)
     set_setting(conn, "mode", None)
 
 
