@@ -80,3 +80,17 @@ def test_backup_file_is_a_working_private_copy(tmp_path):
     path = backup.create(src, "manual")
     assert sqlite3.connect(path).execute("SELECT x FROM t").fetchone() == (42,)
     assert oct(os.stat(path).st_mode)[-3:] == "600"
+
+
+def test_settings_lists_where_data_is_stored(client, tmp_path, monkeypatch):
+    """Settings says where every file holding your data is, and that's where they are."""
+    from app import db
+    monkeypatch.setattr(backup, "BACKUP_DIR", tmp_path / "backups")
+    monkeypatch.delenv("PENNY_DESKTOP", raising=False)
+    places = {p["kind"]: p["path"] for p in client.get("/api/data").json()["places"]}
+    assert places == {"database": str(db.DB_PATH), "backups": str(tmp_path / "backups")}  # no log yet, not the app
+
+    (db.DATA_DIR / "penny.log").write_text("")
+    monkeypatch.setenv("PENNY_DESKTOP", "1")
+    kinds = [p["kind"] for p in client.get("/api/data").json()["places"]]
+    assert kinds == ["database", "log", "backups", "window"]

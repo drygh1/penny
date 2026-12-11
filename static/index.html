@@ -463,6 +463,14 @@
         <p id="data-summary"></p>
         <p class="muted" id="data-originals"></p>
 
+        <h3>Where it's stored</h3>
+        <p class="muted hint">Penny keeps your data only in these places on this Mac. Nothing is kept inside Penny.app,
+           so replacing or deleting the app leaves your data where it is.</p>
+        <dl id="data-places" class="data-places"></dl>
+        <p class="muted hint">The data and backups folders can only be opened from your Mac user account. Time Machine backs them up
+           if you use it, but iCloud doesn't sync them. To remove every trace of your data, quit Penny and move those folders to the Trash.</p>
+        <div class="row"><button class="btn secondary" id="data-reveal">Show in Finder</button></div>
+
         <h3>Backups</h3>
         <p class="muted" id="backup-summary"></p>
         <div class="row">
@@ -559,6 +567,7 @@
         <p class="muted">Tap a question to see the answer.</p>
         <details><summary>Where is my data, and who can see it?</summary>
           <p>Only you. Everything is stored on this Mac, in <b>~/Library/Application Support/Penny</b>, with automatic backups next to it.
+             <b>Settings → Your data → Where it's stored</b> lists each file and what's in it.
              Penny sends nothing anywhere except the requests that fetch your bank data from SimpleFIN, and a once-a-day check
              for new versions (Settings → Updates; it can be turned off).</p></details>
         <details><summary>Is my bank password safe?</summary>

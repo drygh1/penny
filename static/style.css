@@ -471,6 +471,10 @@ table.tx { width: 100%; border-collapse: collapse; }
 
 /* Your data */
 #data-card h3 { margin-top: 24px; }
+.data-places { margin: 12px 0; }
+.data-places dt { margin-top: 10px; }
+.data-places dt code { font-size: 13px; overflow-wrap: anywhere; }
+.data-places dd { margin: 2px 0 0; }
 #backup-details { margin-top: 12px; }
 #backup-details summary { cursor: pointer; color: var(--accent); font-size: 14px; }
 

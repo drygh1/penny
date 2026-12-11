@@ -60,7 +60,7 @@ SIGN_IN_PATHS = {"/login", "/api/login", "/manifest.webmanifest"}
 # Things only this Mac can do, even for a signed-in phone: anything that changes
 # sharing, your bank connection or backups, or deletes everything.
 MAC_ONLY = ("/api/remote", "/api/simplefin", "/api/disconnect", "/api/delete-all-data",
-            "/api/backups", "/api/shutdown", "/api/demo", "/api/share")
+            "/api/backups", "/api/shutdown", "/api/demo", "/api/share", "/api/data/reveal")
 SECURITY_HEADERS = {
     # Only Penny's own scripts run, and the page can only talk to Penny, so even
     # injected code couldn't send your data anywhere. Styles allow inline
@@ -518,6 +518,7 @@ def data_summary(conn=Depends(get_conn)):
     originals = dict(conn.execute("SELECT kind, COUNT(*) FROM raw_archive GROUP BY kind").fetchall())
     backups = backup.list_backups()
     return {
+        "places": data_places(),
         "transactions": tx["n"], "first_date": tx["first"], "last_date": tx["last"],
         "accounts": conn.execute("SELECT COUNT(*) FROM accounts").fetchone()[0],
         "originals": originals,
@@ -544,6 +545,23 @@ def restore_backup(body: RestoreBody, conn=Depends(get_conn)):
         backup.restore(conn, body.name)
     except ValueError as e:
         fail(e)
+    return {"ok": True}
+
+
+def data_places() -> list[dict]:
+    """Every place Penny keeps something on this Mac, for Settings → Your data."""
+    home = Path.home()
+    places = [("database", db.DB_PATH), ("log", db.DATA_DIR / "penny.log"), ("backups", backup.BACKUP_DIR)]
+    if os.environ.get("PENNY_DESKTOP"):  # the app's window keeps its own browser storage
+        places.append(("window", home / "Library" / "Application Support" / "Penny" / "webview"))
+    short = lambda p: f"~/{p.relative_to(home)}" if p.is_relative_to(home) else str(p)
+    return [{"kind": kind, "path": short(path)} for kind, path in places if kind != "log" or path.exists()]
+
+
+@app.post("/api/data/reveal")
+def reveal_data():
+    """Show the database in Finder."""
+    subprocess.run(["open", "-R", str(db.DB_PATH)], check=False)
     return {"ok": True}
 
 

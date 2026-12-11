@@ -18,7 +18,7 @@ Penny runs on a Mac (macOS 12.3 or later).
 2. Open Penny. The first time, macOS says it can't check Penny for malware, because Penny isn't signed with a paid Apple developer account. Click **Done**, then go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to Penny. You only do this once.
 
 Penny opens in its own window. Quitting it (⌘Q) stops it completely. Your data is kept in
-`~/Library/Application Support/Penny/data`, with backups next to it in `backups`. The log is `data/penny.log` there.
+`~/Library/Application Support/Penny/data`, with backups next to it in `backups`. The log is `data/penny.log` there. **Settings → Your data → Where it's stored** lists each of these and what's in it.
 
 A **Getting started** checklist on the dashboard walks you through trying the demo, connecting
 your bank, and checking categories and subscriptions. Each page also has a short tip at the top

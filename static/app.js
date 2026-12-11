@@ -2290,6 +2290,18 @@ const BACKUP_REASONS = {
   "before-category-rename": "Before renaming a category",
 };
 
+// What's in each place Penny keeps data (Settings → Your data → Where it's stored).
+const DATA_PLACES = {
+  database: "Everything: your transactions, accounts, balances, categories, rules, budgets and merchant pictures, " +
+    "the originals of every SimpleFIN download and imported file, your SimpleFIN access key (which lets Penny read " +
+    "your bank data), and your iPhone passcode, stored scrambled so it can't be read back.",
+  log: "A record of what Penny did, like syncs, sharing and errors, for troubleshooting. It lists the pages Penny " +
+    "loaded, which can include merchant names and searches.",
+  backups: "Copies of the database: one a day for 14 days, one a month for 12 months, and the last 20 made before " +
+    "anything that deletes or replaces data.",
+  window: "The Penny window's own browser storage, holding a few display choices, like which net worth view you picked.",
+};
+
 async function loadData() {
   const d = await api("/api/data");
   $("#data-summary").innerHTML = d.transactions
@@ -2304,6 +2316,9 @@ async function loadData() {
   $("#data-originals").textContent = parts.length
     ? `Originals kept inside Penny's database, exactly as received: ${parts.join(", ")}.` : "";
   $("#demo-btn").hidden = d.real_data;
+  $("#data-places").innerHTML = d.places.map((p) =>
+    `<dt><code>${esc(p.path)}</code></dt><dd class="muted">${DATA_PLACES[p.kind] || ""}</dd>`).join("");
+  $("#data-reveal").hidden = !!status.remote;  // Finder is on the Mac, not the phone
 
   const last = d.backups[0];
   $("#backup-summary").textContent = d.real_data
@@ -2331,6 +2346,7 @@ $("#backup-now").onclick = async () => {
     msg.className = "msg error"; msg.textContent = err.message;
   }
 };
+$("#data-reveal").onclick = () => api("/api/data/reveal", { method: "POST" });
 $("#backup-reveal").onclick = () => api("/api/backups/reveal", { method: "POST" });
 
 $("#backup-list").addEventListener("click", async (e) => {
