@@ -176,7 +176,7 @@ TIP_RANGE = 0.3  # a pending restaurant charge can post up to 30% higher once th
 
 @contextmanager
 def keeping_marks(conn):
-    """Keep your checkmarks (Review) and one-purchase categories when rows are replaced.
+    """Keep your checkmarks (Review), one-purchase categories, splits and descriptions when rows are replaced.
 
     Syncing drops pending rows and re-adds what's still pending, a pending
     charge posts under a new ID (sometimes with a tip added), and imported
@@ -185,11 +185,12 @@ def keeping_marks(conn):
     if it returns, otherwise on the new row that replaced it.
     """
     saved = conn.execute("""
-        SELECT t.id, t.account_id, t.posted, t.amount, t.merchant, r.reviewed, r.reviewed_at, o.category
+        SELECT t.id, t.account_id, t.posted, t.amount, t.merchant, r.reviewed, r.reviewed_at, o.category, n.note
         FROM transactions t
         LEFT JOIN reviewed r ON r.tx_id = t.id
         LEFT JOIN transaction_categories o ON o.tx_id = t.id
-        WHERE r.tx_id IS NOT NULL OR o.tx_id IS NOT NULL
+        LEFT JOIN transaction_notes n ON n.tx_id = t.id
+        WHERE r.tx_id IS NOT NULL OR o.tx_id IS NOT NULL OR n.tx_id IS NOT NULL
            OR t.id IN (SELECT tx_id FROM transaction_splits)""").fetchall()
     splits: dict[str, list] = {}
     for r in conn.execute("SELECT tx_id, part, amount, category FROM transaction_splits ORDER BY tx_id, part"):
@@ -232,6 +233,8 @@ def keeping_marks(conn):
         if s["category"] is not None:
             conn.execute("INSERT OR IGNORE INTO transaction_categories (tx_id, category) VALUES (?, ?)",
                          (target, s["category"]))
+        if s["note"] is not None:
+            conn.execute("INSERT OR IGNORE INTO transaction_notes (tx_id, note) VALUES (?, ?)", (target, s["note"]))
         # A split moves only to the same amount; with a tip added, its parts wouldn't add up.
         if s["id"] in splits and round(now_rows[target]["amount"], 2) == round(s["amount"], 2):
             conn.executemany("INSERT OR IGNORE INTO transaction_splits (tx_id, part, amount, category) VALUES (?, ?, ?, ?)",
@@ -351,6 +354,9 @@ def sync(conn) -> dict:
     for acct_id, acct in latest.items():
         if acct_id not in named and acct.get("conn_id") not in named:
             updated[acct_id] = int(acct.get("balance-date") or now)
+    # The same, plus accounts whose bank is only named in an error's text.
+    problems = [i for i, acct in latest.items() if i in named or acct.get("conn_id") in named
+                or ((org := (acct.get("org") or {}).get("name")) and any(org.lower() in e.lower() for e in errors))]
     fresh = [a for a, when in updated.items() if when >= now - STALE_DAYS * DAY]
 
     tx_count = 0
@@ -382,18 +388,27 @@ def sync(conn) -> dict:
         snapshot_balances(conn)
         db.set_setting(conn, "last_sync", now)
         db.set_setting(conn, "sync_errors", json.dumps(errors) if errors else None)
+        db.set_setting(conn, "sync_problem_accounts", json.dumps(problems) if problems else None)
         db.set_setting(conn, "mode", "simplefin")
 
     return {"accounts": len(seen_accounts), "transactions": tx_count, "errors": errors}
 
 
 def behind_accounts(conn) -> list[dict]:
-    """Banks SimpleFIN still lists that haven't updated in STALE_DAYS."""
+    """Banks SimpleFIN still lists that haven't updated in STALE_DAYS.
+
+    `reconnect` is whether that needs fixing: SimpleFIN reported a problem, or
+    the account has transactions, so some may be missing. Without either, it's
+    an account that only has a balance (Coinbase wallets) at an institution
+    SimpleFIN rarely refreshes, and asking to reconnect it would never end.
+    """
     last = db.get_setting(conn, "last_sync")
     if not last or db.get_setting(conn, "mode") != "simplefin":
         return []
-    return [dict(r) for r in conn.execute(
-        "SELECT id, COALESCE(nickname, name) AS name, org_name, synced_through FROM accounts "
+    problems = set(json.loads(db.get_setting(conn, "sync_problem_accounts") or "[]"))
+    return [dict(r) | {"reconnect": r["id"] in problems or bool(r["has_tx"])} for r in conn.execute(
+        "SELECT id, COALESCE(nickname, name) AS name, org_name, synced_through, "
+        "EXISTS (SELECT 1 FROM transactions t WHERE t.account_id = accounts.id) AS has_tx FROM accounts "
         "WHERE hidden = 0 AND last_seen = ? AND (synced_through IS NULL OR synced_through < ?) "
         "ORDER BY org_name, name", (int(last), int(last) - STALE_DAYS * DAY))]
 
@@ -428,7 +443,7 @@ def merge_accounts(conn, old_id: str, new_id: str) -> dict:
 
     Its transactions move over, except ones the new account already has (both
     connections can send the same days); those keep the new copy, which future
-    syncs send again, and take over your checkmarks, categories and splits.
+    syncs send again, and take over your checkmarks, categories, splits and descriptions.
     Its balance history moves over up to the last day it was right; from there
     to the new account's first recorded balance, the days are rebuilt from the
     new account's transactions. Your name for it carries over, and it's removed.
@@ -440,7 +455,7 @@ def merge_accounts(conn, old_id: str, new_id: str) -> dict:
     if old_id == new_id:
         raise ValueError("Pick a different account to merge into.")
     day_of = lambda ts: date.fromtimestamp(ts).isoformat()
-    mark_tables = ("reviewed", "transaction_categories", "transaction_splits")
+    mark_tables = ("reviewed", "transaction_categories", "transaction_splits", "transaction_notes")
 
     def move_marks(src: str, dest: str):
         for table in mark_tables:

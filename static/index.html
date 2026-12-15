@@ -256,7 +256,7 @@
     </section>
 
     <section id="view-transactions" class="view" hidden>
-      <div class="tip" data-tip="transactions" hidden><span class="tip-label">Tip</span><p>The category dropdown changes just that purchase. The <b>⋯</b> at the end of a row has the rest: rename the merchant, make a rule from the change, or see everything from that merchant.</p><button class="link-btn" data-tip-dismiss="transactions">Got it</button></div>
+      <div class="tip" data-tip="transactions" hidden><span class="tip-label">Tip</span><p>The category dropdown changes just that purchase. The <b>⋯</b> at the end of a row has the rest: add your own description, rename the merchant, make a rule from the change, or see everything from that merchant.</p><button class="link-btn" data-tip-dismiss="transactions">Got it</button></div>
       <div class="card">
         <div class="filters">
           <input id="tx-search" type="search" placeholder="Search">
@@ -676,6 +676,19 @@
         <button class="btn secondary" type="button" id="budget-remove">Remove budget</button>
         <span class="spacer"></span>
         <button class="btn secondary" type="button" id="budget-cancel">Cancel</button>
+        <button class="btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="note-dialog">
+    <form id="note-form" method="dialog">
+      <h2>Describe a transaction</h2>
+      <p id="note-text"></p>
+      <input id="note-input" type="text" maxlength="300" placeholder="What was this for?" aria-label="Description" autocomplete="off">
+      <p class="muted">Only this transaction gets it. Leave it blank to remove it.</p>
+      <p id="note-msg" class="msg"></p>
+      <div class="row dialog-actions">
+        <button class="btn secondary" type="button" id="note-cancel">Cancel</button>
         <button class="btn">Save</button>
       </div>
     </form>

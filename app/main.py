@@ -135,7 +135,7 @@ TX_SELECT = f"""
            (t.split_category IS NOT NULL OR o.category IS NOT NULL) AS edited,
            COALESCE(rv.reviewed, t.posted < COALESCE(
                (SELECT CAST(value AS INTEGER) FROM settings WHERE key = 'review_since'), 0)) AS reviewed,
-           d.pattern AS description_rule,
+           d.pattern AS description_rule, n.note,
            strftime('%Y-%m', t.posted, 'unixepoch', 'localtime') AS month,
            COALESCE(a.nickname, a.name) AS account_name
     FROM (SELECT t.id, t.id AS tx_id, NULL AS split_part, NULL AS split_category, t.amount, {_TX_COLUMNS}
@@ -148,6 +148,7 @@ TX_SELECT = f"""
     JOIN accounts a ON a.id = t.account_id
     LEFT JOIN transaction_categories o ON o.tx_id = t.id
     LEFT JOIN reviewed rv ON rv.tx_id = t.tx_id
+    LEFT JOIN transaction_notes n ON n.tx_id = t.tx_id
     LEFT JOIN merchant_rules r ON r.merchant = t.merchant
     LEFT JOIN description_rules d ON d.merchant = t.merchant AND d.pattern = (
         SELECT d2.pattern FROM description_rules d2
@@ -1122,9 +1123,9 @@ def transactions(month: str | None = None, category: str | None = None,
         where.append("category = ?"); params.append(category)
     if merchant:
         where.append("merchant = ?"); params.append(merchant)
-    if q:  # your own merchant names count too
-        where.append("(description LIKE ? OR merchant LIKE ? OR merchant IN "
-                     "(SELECT merchant FROM merchant_names WHERE name LIKE ?))"); params += [f"%{q}%"] * 3
+    if q:  # your own descriptions and merchant names count too
+        where.append("(description LIKE ? OR note LIKE ? OR merchant LIKE ? OR merchant IN "
+                     "(SELECT merchant FROM merchant_names WHERE name LIKE ?))"); params += [f"%{q}%"] * 4
     sql = f"SELECT * FROM ({TX_SELECT})"
     if where:
         sql += " WHERE " + " AND ".join(where)
@@ -1181,6 +1182,29 @@ def set_transaction_category(body: TransactionCategoryBody, conn=Depends(get_con
             "ON CONFLICT(tx_id) DO UPDATE SET category = excluded.category",
             (body.id, body.category))
         mark_reviewed(conn, [body.id])  # choosing a category is checking it
+    return {"ok": True}
+
+
+class TransactionNoteBody(BaseModel):
+    id: str
+    note: str
+
+
+@app.put("/api/transaction-note")
+def set_transaction_note(body: TransactionNoteBody, conn=Depends(get_conn)):
+    """Your own description of one transaction. A blank one removes it."""
+    tx_id = body.id.split("#", 1)[0]  # a split's parts share their transaction's description
+    if not conn.execute("SELECT 1 FROM transactions WHERE id = ?", (tx_id,)).fetchone():
+        fail(Exception("That transaction no longer exists."))
+    note = " ".join(body.note.split())
+    if len(note) > 300:
+        fail(Exception("Keep the description to 300 characters."))
+    with conn:
+        if note:
+            conn.execute("INSERT INTO transaction_notes (tx_id, note) VALUES (?, ?) "
+                         "ON CONFLICT(tx_id) DO UPDATE SET note = excluded.note", (tx_id, note))
+        else:
+            conn.execute("DELETE FROM transaction_notes WHERE tx_id = ?", (tx_id,))
     return {"ok": True}
 
 

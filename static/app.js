@@ -114,7 +114,9 @@ const shortDate = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "s
 // in what it missed.
 function showSyncProblems() {
   const banner = $("#sync-banner");
-  const behind = status.behind || [], errors = status.sync_errors || [], dropped = status.dropped || [];
+  // Accounts with only a balance that SimpleFIN rarely refreshes aren't a problem
+  // to fix; the Accounts page shows how old their balance is.
+  const behind = (status.behind || []).filter((a) => a.reconnect), errors = status.sync_errors || [], dropped = status.dropped || [];
   banner.hidden = status.remote || (!behind.length && !errors.length && !dropped.length);
   if (banner.hidden) return;
   const names = behind.map((a) => `<b>${esc(a.name)}</b>${a.org_name ? ` (${esc(a.org_name)})` : ""}` +
@@ -898,7 +900,7 @@ function reviewRow(t) {
       <div class="main">
         <div class="title">${esc(t.name)}${t.pending ? '<span class="pending">pending</span>' : ""}</div>
         <div class="meta">${dayLabel(t.date)} · ${esc(t.account_name)}</div>
-        <div class="meta example">${esc(t.description)}</div>
+        ${noteLine(t)}<div class="meta example">${esc(t.description)}</div>
       </div>
       <div class="amount ${t.amount > 0 ? "positive" : ""}">${t.amount > 0 ? "+" : ""}${money(t.amount)}</div>
       <div class="review-controls">
@@ -909,6 +911,7 @@ function reviewRow(t) {
       ${moreMenu(`Options for ${t.name}`, [
         ...splitMenu(t),
         t.edited && !t.split_part && menuItem("Make a rule…", ruleAttrs(t)),
+        noteMenu(t),
         menuItem(`Rename ${t.name}`, `data-review-rename="${id}"`),
         menuItem(`Show all from ${t.name}`, `data-show-merchant="${esc(t.name)}"`),
       ])}
@@ -1048,6 +1051,36 @@ document.addEventListener("click", async (e) => {
   await api(`/api/transaction-split?id=${encodeURIComponent(undo.dataset.splitUndo)}`, { method: "DELETE" });
   reload();
 });
+
+// ---------- your own descriptions ----------
+// Shown above the bank's wording, for just that transaction. Categories and
+// rules still go by the bank's.
+
+const noteLine = (t) => t.note ? `<div class="tx-note">${esc(t.note)}</div>` : "";
+const noteMenu = (t) => menuItem(t.note ? "Edit description…" : "Add description…", `data-note-edit="${esc(t.id)}"`);
+let noteTx = null;  // the transaction in the description dialog
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-note-edit]");
+  if (!btn) return;
+  noteTx = ($("#view-review").hidden ? txById : reviewById)[btn.dataset.noteEdit];
+  $("#note-text").innerHTML = `<b>${esc(noteTx.name)}</b> · ${dayLabel(noteTx.date)} · ${money(noteTx.whole_amount)}<br><span class="muted">${esc(noteTx.description)}</span>`;
+  $("#note-input").value = noteTx.note || "";
+  $("#note-msg").textContent = "";
+  $("#note-dialog").showModal();
+  $("#note-input").focus();
+});
+$("#note-cancel").onclick = () => $("#note-dialog").close();
+$("#note-form").onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await api("/api/transaction-note", { method: "PUT", body: { id: noteTx.id, note: $("#note-input").value } });
+    $("#note-dialog").close();
+    $("#view-review").hidden ? loadTransactions() : loadReview();
+  } catch (err) {
+    $("#note-msg").className = "msg error"; $("#note-msg").textContent = err.message;
+  }
+};
 
 // ---------- reimbursements to sort ----------
 // Money from payment apps counts as income and waits here until you say
@@ -1295,12 +1328,13 @@ async function loadTransactions() {
   $("#tx-body").innerHTML = rows.length
     ? rows.map((t) => `<tr>
         <td>${dayLabel(t.date)}</td>
-        <td class="desc"><div class="tx-merchant">${avatar(t.merchant, t.name, "avatar small")}<div class="tx-name">${esc(t.name)}${t.pending ? '<span class="pending">pending</span>' : ""}<div class="meta">${esc(t.description)}</div></div></div></td>
+        <td class="desc"><div class="tx-merchant">${avatar(t.merchant, t.name, "avatar small")}<div class="tx-name">${esc(t.name)}${t.pending ? '<span class="pending">pending</span>' : ""}${noteLine(t)}<div class="meta">${esc(t.description)}</div></div></div></td>
         <td class="cat">${t.split_part ? splitCategory(t) : `${dot(t.category)}<select data-tx-id="${esc(t.id)}" aria-label="Category">${catOptions(t.category)}</select>${t.edited
           ? `<div class="meta tx-edited" title="Changed for just this purchase. ⋯ has Make a rule and Reset.">Just this one</div>` : ""}`}</td>
         <td class="muted">${esc(t.account_name)}</td>
         <td class="num ${t.amount > 0 ? "positive" : ""}">${t.amount > 0 ? "+" : ""}${money(t.amount)}</td>
         <td class="tx-more">${moreMenu(`Options for ${t.name}, ${dayLabel(t.date)}`, [
+          noteMenu(t),
           menuItem(`Rename ${t.name}`, `data-tx-rename="${esc(t.id)}"`),
           ...splitMenu(t),
           t.edited && !t.split_part && menuItem("Make a rule…", ruleAttrs(t)),

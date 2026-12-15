@@ -115,6 +115,13 @@ CREATE TABLE IF NOT EXISTS transaction_splits (
     PRIMARY KEY (tx_id, part)
 );
 
+-- Your own description of one transaction, shown above the bank's wording.
+-- Only for you: categories, rules and merchants still go by the bank's.
+CREATE TABLE IF NOT EXISTS transaction_notes (
+    tx_id TEXT PRIMARY KEY REFERENCES transactions(id) ON DELETE CASCADE,
+    note  TEXT NOT NULL
+);
+
 -- How much you plan to spend in a category each month. An amount set for a
 -- month carries on to every later month until a later row changes it; a NULL
 -- amount means no budget from that month on.
@@ -282,6 +289,7 @@ def clear_financial_data(conn):
         conn.execute(f"DELETE FROM {table}")
     set_setting(conn, "last_sync", None)
     set_setting(conn, "sync_errors", None)
+    set_setting(conn, "sync_problem_accounts", None)
     set_setting(conn, "mode", None)
 
 
