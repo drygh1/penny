@@ -7,7 +7,8 @@ from pydantic import BaseModel
 
 from ...money.ledger import TX_SELECT
 from ...sources import simplefin
-from ...sources.sync import behind_accounts, dropped_accounts, sync
+from ...sources.accounts import behind_accounts, dropped_accounts
+from ...sources.sync import sync
 from ...storage import db, demo
 from ...storage.backup import backup_if_real, has_real_data
 from .common import DESKTOP, fail, get_conn, is_local

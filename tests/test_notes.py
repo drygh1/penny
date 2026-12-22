@@ -46,8 +46,8 @@ def test_description_follows_a_merged_account(env):
     client.put("/api/transaction-note", json={"id": "old:1", "note": "Dinner"})
     clock["now"] += DAY
     run([account("new", 10, [tx | {"id": "2"}])])
-    from app.sources import sync
-    sync.merge_accounts(db.connect(), "old", "new")
+    from app.sources import accounts
+    accounts.merge_accounts(db.connect(), "old", "new")
     [t] = txs(client)
     assert (t["id"], t["note"]) == ("new:2", "Dinner")
 

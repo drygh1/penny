@@ -174,7 +174,7 @@ def test_combining_merchants_and_separating_them_again(client):
 
 
 def test_rename_moves_everything_and_future_transactions(client):
-    from app.sources import sync
+    from app.sources import refresh
     from app.storage import db
     txs = client.get("/api/transactions", params={"category": "Groceries", "limit": 1000}).json()
     slot = cats(client)["Groceries"]["color_slot"]
@@ -196,7 +196,7 @@ def test_rename_moves_everything_and_future_transactions(client):
 
     # Keywords still say "Groceries": re-running them, and new transactions, land in the new name.
     conn = db.connect()
-    sync.recategorize_all(conn)
+    refresh.recategorize_all(conn)
     assert db.resolve_category(conn, "Groceries") == "Food at home"
     assert "Groceries" not in {t["category"] for t in client.get("/api/transactions", params={"limit": 5000}).json()}
 

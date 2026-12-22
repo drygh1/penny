@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from ..errors import Invalid
-from ..sources.sync import refresh_categories
+from ..sources.refresh import refresh_categories
 from ..storage import db
 from ..storage.backup import backup_if_real
 from . import auth, remote

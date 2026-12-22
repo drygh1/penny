@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from ...money import networth
-from ...sources.sync import merge_accounts
+from ...sources.accounts import merge_accounts
 from ...storage.backup import backup_if_real
 from .common import fail, get_conn
 

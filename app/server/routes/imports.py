@@ -12,8 +12,9 @@ from pydantic import BaseModel
 
 from ...money.categorize import categorize, description_key, normalize_merchant
 from ...money.ledger import merchant_namer
+from ...money.transfers import card_money_in, match_transfers
 from ...sources import importer, pdf_statements
-from ...sources.sync import card_money_in, match_transfers, purchase_date, upsert_account, upsert_transaction
+from ...sources.sync import purchase_date, upsert_account, upsert_transaction
 from ...storage import db
 from ...storage.backup import backup_if_real
 from .common import fail, get_conn

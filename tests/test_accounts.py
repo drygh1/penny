@@ -66,7 +66,7 @@ def test_reconnected_bank_is_flagged_and_merged(env):
 
 
 def test_merge_rebuilds_the_days_the_old_balance_was_frozen(env):
-    from app.sources.sync import merge_accounts
+    from app.sources.accounts import merge_accounts
     _, _, _, db = env
     conn = db.connect()
     ts = lambda day: int(datetime.combine(date.fromisoformat(day), datetime.min.time()).timestamp()) + 12 * 3600

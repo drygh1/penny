@@ -196,7 +196,7 @@ def test_transfer_from_an_app_is_not_your_own_transfer(client):
 
 
 def test_older_shared_merchant_keys_are_split(client):
-    from app.sources import sync
+    from app.sources import refresh
     from app.storage import db
     client.get("/api/status")
     conn = db.connect()
@@ -206,7 +206,7 @@ def test_older_shared_merchant_keys_are_split(client):
                                  ("s", "From Share 10", "Transfer from Account 10")):
             conn.execute("INSERT INTO transactions (id, account_id, posted, amount, description, payee, merchant, category) "
                          "VALUES (?, 'chk', 1, 50, ?, ?, 'transfer from', 'Other')", (tid, desc, payee))
-    sync.rekey_shared_merchants(conn)
+    refresh.rekey_shared_merchants(conn)
     keys = dict(conn.execute("SELECT id, merchant FROM transactions").fetchall())
     assert keys == {"v": "venmo", "s": "transfer from"}
 
