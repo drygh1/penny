@@ -1,6 +1,6 @@
 """Accounts SimpleFIN stops sending: flagged, then merged into their replacement."""
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
 import pytest
 from fastapi.testclient import TestClient

@@ -10,7 +10,6 @@ key). If anything turns up, the copy isn't made.
 """
 import os
 import platform
-import shutil
 import subprocess
 import sys
 import tempfile

@@ -68,7 +68,7 @@ def copy_earlier_data():
 def _dark_mode() -> bool:
     """So the window doesn't flash white before the page draws (colors match style.css)."""
     try:
-        from AppKit import NSApplication, NSAppearanceNameAqua, NSAppearanceNameDarkAqua
+        from AppKit import NSAppearanceNameAqua, NSAppearanceNameDarkAqua, NSApplication
         appearance = NSApplication.sharedApplication().effectiveAppearance()
         return appearance.bestMatchFromAppearancesWithNames_([NSAppearanceNameAqua, NSAppearanceNameDarkAqua]) \
             == NSAppearanceNameDarkAqua
@@ -90,6 +90,7 @@ def main():
 
     import uvicorn
     import webview
+
     from app.main import app
 
     port = free_port()

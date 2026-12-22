@@ -10,7 +10,8 @@ import hashlib
 import io
 import re
 from collections import Counter, defaultdict
-from datetime import date, datetime, time as dtime
+from datetime import date, datetime
+from datetime import time as dtime
 
 DATE_FORMATS = [
     "%m/%d/%Y", "%m/%d/%y", "%Y-%m-%d", "%m-%d-%Y", "%m-%d-%y", "%Y/%m/%d",

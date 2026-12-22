@@ -15,7 +15,7 @@ Some can't be found this way (several subscriptions billed together, or under
 names that keep changing), so you can also add one yourself: see `manual`.
 """
 import calendar
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from datetime import date, timedelta
 from statistics import median
 

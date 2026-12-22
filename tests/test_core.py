@@ -105,6 +105,7 @@ def test_bills_and_subscriptions():
 
 def test_page_always_loads_current_code():
     from fastapi.testclient import TestClient
+
     from app.main import app
     c = TestClient(app, base_url="http://127.0.0.1:8000")
     page = c.get("/")

@@ -58,6 +58,7 @@ def test_checks_survive_syncs_and_pending_charges_posting(tmp_path, monkeypatch)
     under a new ID, sometimes with a tip added. Checks and one-purchase
     categories must follow the transaction, not the row."""
     import time
+
     from app import db, simplefin, sync
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
@@ -173,6 +174,7 @@ def test_disconnected_bank_is_flagged_and_caught_up(tmp_path, monkeypatch):
     """A bank that stops updating keeps its pending charges, shows up as behind,
     and once reconnected the sync reaches back far enough to fill the gap."""
     import time
+
     from app import db, simplefin, sync
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")

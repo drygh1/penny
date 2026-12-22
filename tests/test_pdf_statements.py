@@ -1,6 +1,6 @@
 """Parsing Bank of America PDF statements, using made-up statement text in the real layout."""
 import base64
-from datetime import date, timedelta
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient

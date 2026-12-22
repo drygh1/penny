@@ -4,7 +4,8 @@ Data is shaped like SimpleFIN responses and loaded through the same upsert
 functions a real sync uses.
 """
 import random
-from datetime import date, datetime, time as dtime, timedelta
+from datetime import date, datetime, timedelta
+from datetime import time as dtime
 
 from . import db
 from .sync import snapshot_balances, upsert_account, upsert_transaction

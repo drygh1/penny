@@ -3,7 +3,8 @@ import json
 import re
 import time
 from contextlib import contextmanager
-from datetime import date, datetime, time as dtime, timedelta
+from datetime import date, datetime, timedelta
+from datetime import time as dtime
 
 from . import db, importer, simplefin
 from .categorize import categorize, normalize_merchant

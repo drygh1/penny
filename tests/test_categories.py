@@ -175,7 +175,7 @@ def test_combining_merchants_and_separating_them_again(client):
 def test_rename_moves_everything_and_future_transactions(client):
     from app import db, sync
     txs = client.get("/api/transactions", params={"category": "Groceries", "limit": 1000}).json()
-    count, slot = len(txs), cats(client)["Groceries"]["color_slot"]
+    slot = cats(client)["Groceries"]["color_slot"]
     merchant = txs[0]["merchant"]
     client.put("/api/merchant-rules", json={"merchant": "ikea", "category": "Groceries"})
     client.put("/api/description-rules", json={"merchant": merchant, "pattern": "kroger", "category": "Groceries"})

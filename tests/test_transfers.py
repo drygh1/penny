@@ -166,6 +166,7 @@ def test_card_payment_posted_days_apart_does_not_bump_net_worth(client):
     """The card shows the payment on day 1, checking takes it out on day 3. Net
     worth must not count that money twice in between."""
     import time
+
     from app import db
     today = date.today()
     day = lambda n: (today - timedelta(days=n)).isoformat()

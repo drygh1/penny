@@ -220,7 +220,10 @@ The main work to get there:
 
 ```bash
 uv pip install --python .venv -r requirements-dev.txt   # once
+.venv/bin/ruff check .   # catches mistakes like a name that isn't defined
 .venv/bin/pytest
 ```
+
+GitHub runs both on every push (see `.github/workflows/check.yml`); a red X next to a commit means one failed.
 
 Dependencies are pinned to exact versions in `requirements.txt`, so every install matches what was tested.

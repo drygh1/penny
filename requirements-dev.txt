@@ -1,3 +1,4 @@
-# For running the tests: uv pip install --python .venv -r requirements-dev.txt
+# For running the tests and checks: uv pip install --python .venv -r requirements-dev.txt
 -r requirements.txt
 pytest==9.2.0
+ruff==0.17.8

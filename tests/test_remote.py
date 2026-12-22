@@ -129,6 +129,7 @@ utun4: flags=8051<UP,POINTOPOINT>
 
 def test_copies_for_friends_are_checked_for_your_data(tmp_path, monkeypatch):
     import sqlite3
+
     from app import db, share
     real = tmp_path / "data" / "penny.db"
     real.parent.mkdir()
