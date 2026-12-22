@@ -13,5 +13,5 @@ def test_client_is_this_mac(monkeypatch):
     """Starlette's TestClient says requests come from "testclient"; count that as
     this Mac. (Real requests always carry an IP address.) test_remote.py sends
     requests as another device on purpose."""
-    from app import main
-    monkeypatch.setattr(main, "LOCAL_CLIENTS", main.LOCAL_CLIENTS | {"testclient"})
+    from app.routes import common
+    monkeypatch.setattr(common, "LOCAL_CLIENTS", common.LOCAL_CLIENTS | {"testclient"})

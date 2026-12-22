@@ -62,15 +62,15 @@ class FakeResponse:
 
 
 def test_update_notice(client, monkeypatch):
-    from app import main
+    from app.routes import updates
     assert client.get("/api/update").json()["available"] is False  # not the Mac app: never checks
 
     import app
     monkeypatch.setattr(app, "__version__", "1.0")  # the installed version, so "v1.1" below is newer
-    monkeypatch.setattr(main, "DESKTOP", True)
+    monkeypatch.setattr(updates, "DESKTOP", True)
     calls = []
     release = {"tag_name": "v1.1", "html_url": "https://example.com/penny/1.1", "body": "Faster syncs"}
-    monkeypatch.setattr(main.httpx, "get", lambda *a, **k: calls.append(a) or FakeResponse(release))
+    monkeypatch.setattr(updates.httpx, "get", lambda *a, **k: calls.append(a) or FakeResponse(release))
     u = client.get("/api/update").json()
     assert u["available"] and u["latest"] == "1.1" and u["url"].endswith("/1.1") and u["notes"] == "Faster syncs"
     client.get("/api/update")
@@ -89,5 +89,5 @@ def test_update_notice(client, monkeypatch):
     # Offline: no notice, no error.
     client.post("/api/update", json={"enabled": True, "dismiss": "1.2"})
     def offline(*a, **k): raise OSError("no network")
-    monkeypatch.setattr(main.httpx, "get", offline)
+    monkeypatch.setattr(updates.httpx, "get", offline)
     assert client.get("/api/update", params={"force": True}).status_code == 200

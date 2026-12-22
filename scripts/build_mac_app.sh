@@ -44,7 +44,9 @@ build_half() {
   uv pip install --python "$venv" -q -r requirements-mac.txt
   # uvicorn finds its pieces by name at runtime, so PyInstaller needs to be told
   # about them. Its optional speedups aren't used (see app/desktop.py), so leave them out.
-  arch "-$arch" "$venv/bin/pyinstaller" penny_app.py \
+  # The developer tools' own folder goes first on PATH: under Rosetta, /usr/bin/lipo
+  # and the other /usr/bin shims fail when the installed tools are Apple-chip only.
+  PATH="$(xcode-select -p)/usr/bin:$PATH" arch "-$arch" "$venv/bin/pyinstaller" penny_app.py \
     --noconfirm --windowed --name Penny \
     --icon "$PWD/$BUILD/Penny.icns" \
     --osx-bundle-identifier local.penny.app \
