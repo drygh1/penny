@@ -14,7 +14,7 @@ Everything is stored on your own Mac. Nothing is sent anywhere except the reques
 
 Penny runs on a Mac (macOS 12.3 or later).
 
-1. Open `Penny-1.0.dmg` and drag **Penny** onto **Applications**. The same file works on every Mac, Apple chip or Intel.
+1. Download `Penny-<version>.dmg` from the [latest release](https://github.com/drygh1/penny/releases/latest), open it, and drag **Penny** onto **Applications**. The same file works on every Mac, Apple chip or Intel.
 2. Open Penny. The first time, macOS says it can't check Penny for malware, because Penny isn't signed with a paid Apple developer account. Click **Done**, then go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to Penny. You only do this once.
 
 Penny opens in its own window. Quitting it (⌘Q) stops it completely. Your data is kept in
@@ -23,19 +23,6 @@ Penny opens in its own window. Quitting it (⌘Q) stops it completely. Your data
 A **Getting started** checklist on the dashboard walks you through trying the demo, connecting
 your bank, and checking categories and subscriptions. Each page also has a short tip at the top
 until you click **Got it**.
-
-### Building and releasing (for whoever shares Penny)
-
-`scripts/build_mac_app.sh` builds one universal app that runs on Apple chip and Intel Macs, and
-`dist/Penny-<version>.dmg` to send. It builds the Apple-chip half and the Intel half with the same
-Python release, then `scripts/merge_universal.py` fuses their compiled code (on an Apple Silicon Mac
-the Intel half builds through Rosetta: `softwareupdate --install-rosetta` if it's missing). Before
-making the .dmg, it checks the app for anything of yours (see Settings → Share Penny with a friend).
-
-To release a new version:
-
-1. Change `__version__` in `app/__init__.py` (for example to `"1.1"`) and run the build script.
-2. On GitHub, make a release with the tag `v1.1`, write a line or two about what changed, and attach the `.dmg`.
 
 Once a day the app checks the newest GitHub release and shows a **Download** notice when it's newer
 than the installed version. The check is a plain request to GitHub with nothing about you or your money in it,
@@ -101,18 +88,6 @@ person's banks. Expect to fix some at first. Every fix sticks for future transac
 
 The first sync pulls up to a year of history. Click **Sync** in the top bar to update.
 SimpleFIN Bridge allows about 24 requests per day, so syncing a few times a day is plenty.
-
-## How it works
-
-| File | What it does |
-|---|---|
-| `app/main.py` | JSON API (`/api/...`) and serves the web UI |
-| `app/simplefin.py` | SimpleFIN client: claims the setup token and fetches accounts |
-| `app/sync.py` | Saves accounts, transactions and daily balance snapshots |
-| `app/categorize.py` | Cleans merchant names and assigns categories by keyword |
-| `app/subscriptions.py` | Detects recurring charges from cadence and amount |
-| `app/demo.py` | Generates a year of fake data |
-| `static/` | Web UI (plain HTML/JS, Chart.js) |
 
 ## Importing older history
 
@@ -207,23 +182,8 @@ The **Budget** page sets how much you plan to spend in each category per month a
 - Click a category's name to see the transactions behind it.
 - Income, Transfers, Credit Card Payments, Investments and Reimbursements aren't spending, so they don't get a budget. Renaming a category keeps its budget; deleting one removes it.
 
-## Toward an iPhone app
+## Working on Penny
 
-The UI only talks to the JSON API, so an iPhone app (SwiftUI) can call the same endpoints.
-The main work to get there:
-
-1. Host the server somewhere your phone can reach. Options are a home server reached over [Tailscale](https://tailscale.com), or a small cloud VM.
-2. Add authentication before exposing it anywhere. Right now the server trusts anyone who can reach it, which is fine only while it listens on localhost.
-3. Build the SwiftUI screens against `/api/accounts`, `/api/subscriptions`, `/api/spending/*` and `/api/transactions`.
-
-## Tests
-
-```bash
-uv pip install --python .venv -r requirements-dev.txt   # once
-.venv/bin/ruff check .   # catches mistakes like a name that isn't defined
-.venv/bin/pytest
-```
-
-GitHub runs both on every push (see `.github/workflows/check.yml`); a red X next to a commit means one failed.
-
-Dependencies are pinned to exact versions in `requirements.txt`, so every install matches what was tested.
+- [docs/developing.md](docs/developing.md): how the code is laid out, where a change goes, and how to check it.
+- [docs/releasing.md](docs/releasing.md): building the app and publishing a new version.
+- [CHANGELOG.md](CHANGELOG.md): what changed in each version.
