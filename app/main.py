@@ -117,12 +117,24 @@ def shutdown(background: BackgroundTasks):
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
+def version_of(*files) -> str:
+    digest = hashlib.sha1()
+    for f in files:
+        digest.update(f.read_bytes())
+    return digest.hexdigest()[:10]
+
+
 @app.get("/")
 def index():
-    """The page, with each script and stylesheet URL stamped with its file's
-    version, so a browser never mixes a new page with old cached code."""
+    """The page, with its script and stylesheet URLs stamped with their files'
+    version, so a browser never mixes a new page with old cached code.
+
+    js/main.js imports the other modules, so its stamp covers all of them. The
+    modules it imports aren't stamped, but every /static/ file is served with
+    no-cache (see guard), so the browser checks each one is current."""
     html = (STATIC / "index.html").read_text()
-    for asset in ("app.js", "style.css"):
-        version = hashlib.sha1((STATIC / asset).read_bytes()).hexdigest()[:10]
+    stamps = {"js/main.js": version_of(*sorted((STATIC / "js").rglob("*.js"))),
+              "style.css": version_of(STATIC / "style.css")}
+    for asset, version in stamps.items():
         html = html.replace(f"/static/{asset}", f"/static/{asset}?v={version}")
     return Response(html, media_type="text/html", headers=NO_CACHE)

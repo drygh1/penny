@@ -29,7 +29,7 @@ def turn_on(mac, sharing, passcode="correct horse"):
 
 def test_nothing_is_reachable_while_sharing_is_off(setup):
     mac, phone, sharing = setup
-    for path in ("/", "/login", "/api/accounts", "/static/app.js"):
+    for path in ("/", "/login", "/api/accounts", "/static/js/main.js"):
         assert phone.get(path).status_code == 403
     turn_on(mac, sharing)
     sharing(False)  # e.g. Meshnet went off

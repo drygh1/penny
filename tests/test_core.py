@@ -110,5 +110,5 @@ def test_page_always_loads_current_code():
     c = TestClient(app, base_url="http://127.0.0.1:8000")
     page = c.get("/")
     assert page.headers["cache-control"] == "no-cache"
-    assert "/static/app.js?v=" in page.text and "/static/style.css?v=" in page.text
-    assert c.get("/static/app.js").headers["cache-control"] == "no-cache"
+    assert "/static/js/main.js?v=" in page.text and "/static/style.css?v=" in page.text
+    assert c.get("/static/js/pages/review.js").headers["cache-control"] == "no-cache"
