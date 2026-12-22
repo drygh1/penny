@@ -1,21 +1,8 @@
 from datetime import date, datetime
 
-import pytest
-from fastapi.testclient import TestClient
-
 from app.money.categorize import description_key, normalize_merchant
 from app.sources import importer
 from app.sources.sync import purchase_date
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    from app.storage import db
-    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.server.main import app
-    return TestClient(app, base_url="http://127.0.0.1:8000")
-
 
 # Made-up rows laid out like a credit union's export: no header, an empty
 # third column, and a first row whose description says "Date" and "DEBIT".

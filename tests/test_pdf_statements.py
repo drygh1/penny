@@ -3,7 +3,6 @@ import base64
 from datetime import date
 
 import pytest
-from fastapi.testclient import TestClient
 
 from app.sources import pdf_statements
 
@@ -86,14 +85,10 @@ def test_unknown_pdf_is_rejected():
 # ---------- through the API ----------
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
-    from app.storage import db
-    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
+def client(client, monkeypatch):
     # Uploads carry the made-up statement text in place of real PDF bytes.
     monkeypatch.setattr(pdf_statements, "_lines", lambda data: data.decode().splitlines())
-    from app.server.main import app
-    return TestClient(app, base_url="http://127.0.0.1:8000")
+    return client
 
 
 def upload(*docs):

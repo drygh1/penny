@@ -1,16 +1,9 @@
 import pytest
-from fastapi.testclient import TestClient
 
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
-    from app.storage import db
-    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.server.main import app
-    c = TestClient(app, base_url="http://127.0.0.1:8000")
-    c.post("/api/demo")
-    return c
+def client(demo_client):
+    return demo_client
 
 
 def cats(client):
@@ -34,10 +27,8 @@ def test_add_category_takes_free_color_after_delete(client):
     assert cats(client)["Garden"]["color_slot"] == 8
 
 
-def test_gray_categories_from_before_get_colors(tmp_path, monkeypatch):
+def test_gray_categories_from_before_get_colors(penny_data):
     from app.storage import db
-    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
     conn = db.connect()
     with conn:  # what an older Penny left behind: some categories without a color
         conn.execute("UPDATE categories SET color_slot = NULL WHERE name IN ('Health', 'Travel')")
@@ -89,10 +80,8 @@ def test_atm_withdrawals_are_cash_but_atm_fees_are_fees():
     assert categorize("WITHDRAWAL ATM FeeInt'l Transaction Fee Assessed by Visa", -1.19) == "Fees"
 
 
-def test_cash_is_added_once_to_older_databases(tmp_path, monkeypatch):
+def test_cash_is_added_once_to_older_databases(penny_data):
     from app.storage import db
-    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
     conn = db.connect()
     with conn:  # an older Penny: seeded before Cash existed
         conn.execute("DELETE FROM categories WHERE name = 'Cash'")

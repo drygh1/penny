@@ -1,36 +1,7 @@
 """Accounts SimpleFIN stops sending: flagged, then merged into their replacement."""
-import time
 from datetime import date, datetime
 
-import pytest
-from fastapi.testclient import TestClient
-
-DAY = 86400
-
-
-@pytest.fixture
-def env(tmp_path, monkeypatch):
-    from app.sources import simplefin, sync
-    from app.storage import db
-    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.server.main import app
-    client = TestClient(app, base_url="http://127.0.0.1:8000")
-    clock = {"now": int(time.time()) - 10 * DAY}
-    monkeypatch.setattr(sync.time, "time", lambda: clock["now"])
-
-    def run(accounts):
-        monkeypatch.setattr(simplefin, "fetch_accounts", lambda url, start, end=None: {"accounts": accounts})
-        conn = db.connect()
-        with conn:
-            db.set_setting(conn, "simplefin_access_url", "https://example.invalid")
-        sync.sync(conn)
-    return client, clock, run, db
-
-
-def account(id, balance, txs=(), name="Regular Savings"):
-    return {"id": id, "name": name, "balance": str(balance), "balance-date": int(time.time()),
-            "conn_id": "c", "org": {"name": "Credit Union"}, "transactions": list(txs)}
+from tests.helpers import DAY, account
 
 
 def test_reconnected_bank_is_flagged_and_merged(env):

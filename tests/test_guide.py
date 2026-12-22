@@ -1,17 +1,5 @@
 from datetime import date
 
-import pytest
-from fastapi.testclient import TestClient
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    from app.storage import db
-    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.server.main import app
-    return TestClient(app, base_url="http://127.0.0.1:8000")
-
 
 def steps(client):
     return {s["id"]: s["done"] for s in client.get("/api/guide").json()["steps"]}

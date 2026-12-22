@@ -7,11 +7,8 @@ PHONE = ("100.90.1.2", 50123)
 
 
 @pytest.fixture
-def setup(tmp_path, monkeypatch):
+def setup(penny_data, monkeypatch):
     from app.server import auth, main, remote
-    from app.storage import db
-    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
     monkeypatch.setattr(remote, "private_addresses", lambda: [MESH])
     monkeypatch.setattr(remote, "refresh", lambda app=None: None)  # no real listener in tests
     auth._failures.clear(); auth._all_failures.clear()

@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from tests.test_transfers import client, new_account, this_month  # noqa: F401  (fixture)
+from tests.helpers import new_account, this_month
 
 
 def month_of(d):

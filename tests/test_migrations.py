@@ -7,9 +7,7 @@ from app.storage import db, migrations
 
 
 @pytest.fixture
-def fresh(tmp_path, monkeypatch):
-    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
+def fresh(penny_data, tmp_path):
     return tmp_path / "penny.db"
 
 

@@ -1,5 +1,5 @@
 """Your own descriptions of transactions, and which quiet banks ask to be reconnected."""
-from tests.test_accounts import DAY, account, env  # noqa: F401
+from tests.helpers import DAY, account
 
 
 def txs(client, **params):

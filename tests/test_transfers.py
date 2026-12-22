@@ -1,33 +1,10 @@
 from datetime import date, timedelta
 
-import pytest
-from fastapi.testclient import TestClient
-
-
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    from app.storage import db
-    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.server.main import app
-    return TestClient(app, base_url="http://127.0.0.1:8000")
-
-
-def new_account(client, name, rows):
-    """Import made-up transactions into a new account; returns its id."""
-    text = "Date,Description,Amount\n" + "".join(f"{d:%m/%d/%Y},{desc},{amt}\n" for d, desc, amt in rows)
-    mapping = client.post("/api/import/preview", json={"csv": text}).json()["mapping"]
-    mapping["flip"] = False  # amounts here are already signed; don't let a one-row file look like a card export
-    r = client.post("/api/import", json={"csv": text, "mapping": mapping,
-                                         "new_account": {"name": name, "balance": 1000}})
-    return r.json()["account_id"]
+from tests.helpers import new_account, this_month
 
 
 def categories_by_desc(client):
     return {t["description"]: t["category"] for t in client.get("/api/transactions").json()}
-
-
-this_month = date.today().replace(day=1)
 
 
 def test_transfer_between_own_accounts_is_neither_spending_nor_income(client):

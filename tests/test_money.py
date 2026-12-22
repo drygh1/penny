@@ -7,9 +7,7 @@ from app.storage import db, demo
 
 
 @pytest.fixture
-def conn(tmp_path, monkeypatch):
-    monkeypatch.setattr(db, "DATA_DIR", tmp_path)
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
+def conn(penny_data):
     conn = db.connect()
     yield conn
     conn.close()
