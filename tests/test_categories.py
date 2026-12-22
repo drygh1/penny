@@ -41,8 +41,8 @@ def test_gray_categories_from_before_get_colors(tmp_path, monkeypatch):
     conn = db.connect()
     with conn:  # what an older Penny left behind: some categories without a color
         conn.execute("UPDATE categories SET color_slot = NULL WHERE name IN ('Health', 'Travel')")
-    conn.close()
-    slots = dict(db.connect().execute("SELECT name, color_slot FROM categories").fetchall())
+    db.setup(conn)  # what Penny does when it next starts
+    slots = dict(conn.execute("SELECT name, color_slot FROM categories").fetchall())
     assert None not in slots.values() and len(set(slots.values())) == len(slots)
 
 
@@ -97,14 +97,15 @@ def test_cash_is_added_once_to_older_databases(tmp_path, monkeypatch):
     with conn:  # an older Penny: seeded before Cash existed
         conn.execute("DELETE FROM categories WHERE name = 'Cash'")
         db.set_setting(conn, "category_added:Cash", None)
-    conn.close()
-    names = db.category_names(db.connect())
+    db.setup(conn)  # what Penny does when it next starts
+    names = db.category_names(conn)
     assert names.index("Cash") == names.index("Fees") - 1
 
     conn = db.connect()
     with conn:  # deleting it later sticks
         conn.execute("DELETE FROM categories WHERE name = 'Cash'")
-    assert "Cash" not in db.category_names(db.connect())
+    db.setup(conn)
+    assert "Cash" not in db.category_names(conn)
 
 
 def test_one_purchase_can_differ_from_its_merchant(client):

@@ -9,6 +9,7 @@ a release turns that section into the release notes (see docs/releasing.md).
 
 - The code is reorganized so each part of Penny lives in its own files. Nothing you see changes.
 - Building the Mac app works again on macOS 27.
+- Penny sets up its database once when it starts, instead of on every request, and upgrades it in numbered steps.
 
 ## 1.5 (2026-12-17)
 

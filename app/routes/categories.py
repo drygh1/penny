@@ -122,4 +122,5 @@ def delete_category(name: str, move_to: str = "Other", conn=Depends(get_conn)):
             "INSERT INTO category_aliases (old_name, new_name) VALUES (?, ?) "
             "ON CONFLICT(old_name) DO UPDATE SET new_name = excluded.new_name", (name, move_to))
         conn.execute("DELETE FROM categories WHERE name = ?", (name,))
+        db.color_gray_categories(conn)  # its color goes to a category left gray
     return {"ok": True}
