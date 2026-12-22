@@ -14,7 +14,6 @@ from .common import DESKTOP, get_conn
 router = APIRouter()
 
 
-# ---------- updates (Mac app) ----------
 # Once a day the app asks GitHub for the newest release. Nothing about you or your
 # data is sent; it's a plain request for the release list. Turn it off in Settings.
 

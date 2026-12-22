@@ -1,15 +1,14 @@
 """The getting-started checklist and page tips."""
-
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from ...storage import db
-from .common import fail, get_conn, has_real_data
+from ...storage.backup import has_real_data
+from .common import fail, get_conn
 
 router = APIRouter()
 
 
-# ---------- getting started ----------
 # A checklist on the dashboard and a tip on each page, for someone new to Penny.
 # Steps tick themselves off from what you've done; visits count only once real
 # data is in, so poking around the demo doesn't check anything off.

@@ -5,15 +5,15 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 
+from ...money.ledger import TX_SELECT
 from ...sources import simplefin
 from ...sources.sync import behind_accounts, dropped_accounts, sync
 from ...storage import db, demo
-from .common import DESKTOP, TX_SELECT, backup_if_real, fail, get_conn, has_real_data, is_local
+from ...storage.backup import backup_if_real, has_real_data
+from .common import DESKTOP, fail, get_conn, is_local
 
 router = APIRouter()
 
-
-# ---------- connection & sync ----------
 
 class ConnectBody(BaseModel):
     setup_token: str
@@ -36,6 +36,7 @@ def status(request: Request, conn=Depends(get_conn)):
         "dropped": dropped_accounts(conn),
     }
 
+
 @router.post("/api/simplefin/connect")
 def connect_simplefin(body: ConnectBody, conn=Depends(get_conn)):
     try:
@@ -57,6 +58,7 @@ def run_sync(conn=Depends(get_conn)):
         fail(e)
     backup_if_real(conn)
     return result
+
 
 @router.post("/api/demo")
 def load_demo(conn=Depends(get_conn)):

@@ -15,11 +15,13 @@ from fastapi import BackgroundTasks, FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from ..errors import Invalid
 from ..sources.sync import refresh_categories
 from ..storage import db
+from ..storage.backup import backup_if_real
 from . import auth, remote
 from .routes import ROUTERS
-from .routes.common import NO_CACHE, STATIC, backup_if_real, is_local
+from .routes.common import NO_CACHE, STATIC, is_local
 
 
 @asynccontextmanager
@@ -37,6 +39,12 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Penny", lifespan=lifespan)
+
+
+@app.exception_handler(Invalid)
+async def invalid(request: Request, e: Invalid):
+    """Something asked for can't be done: a 400 with the reason, for the page to show."""
+    return JSONResponse({"detail": str(e)}, status_code=400)
 
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}

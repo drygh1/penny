@@ -15,6 +15,9 @@ import sqlite3
 from datetime import datetime
 from pathlib import Path
 
+from ..errors import Invalid
+from . import db
+
 BACKUP_DIR = Path(os.environ.get(
     "PENNY_BACKUP_DIR", Path.home() / "Library" / "Application Support" / "Penny" / "backups"))
 KEEP_DAILY = 14
@@ -95,3 +98,19 @@ def restore(conn, name: str):
         src.backup(conn)
     finally:
         src.close()
+
+
+def has_real_data(conn) -> bool:
+    return db.get_setting(conn, "mode") in ("simplefin", "manual")
+
+
+def backup_if_real(conn, reason: str | None = None):
+    """Daily backup (or a safety backup before something destructive). Skipped for demo data."""
+    if not has_real_data(conn):
+        return
+    try:
+        create(conn, reason) if reason else daily_if_needed(conn)
+    except OSError as e:
+        print(f"Backup failed: {e}")
+        if reason:  # never do something destructive without its safety backup
+            raise Invalid(f"Couldn't make a safety backup first ({e}), so nothing was changed.")

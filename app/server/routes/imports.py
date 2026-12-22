@@ -11,15 +11,15 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from ...money.categorize import categorize, description_key, normalize_merchant
+from ...money.ledger import merchant_namer
 from ...sources import importer, pdf_statements
 from ...sources.sync import card_money_in, match_transfers, purchase_date, upsert_account, upsert_transaction
 from ...storage import db
-from .common import backup_if_real, fail, get_conn, merchant_namer
+from ...storage.backup import backup_if_real
+from .common import fail, get_conn
 
 router = APIRouter()
 
-
-# ---------- CSV import ----------
 
 MAX_CSV_CHARS = 20_000_000
 

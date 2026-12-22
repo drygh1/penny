@@ -6,14 +6,13 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 from ...money import subscriptions
+from ...money.categories import bill_categories
+from ...money.ledger import TX_SELECT, merchant_namer
 from ...storage import db
-from .categories import bill_categories
-from .common import TX_SELECT, fail, get_conn, merchant_namer
+from .common import fail, get_conn
 
 router = APIRouter()
 
-
-# ---------- subscriptions ----------
 
 @router.get("/api/subscriptions")
 def get_subscriptions(conn=Depends(get_conn)):

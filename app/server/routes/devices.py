@@ -12,8 +12,6 @@ from .common import NO_CACHE, STATIC, fail, get_conn
 router = APIRouter()
 
 
-# ---------- using Penny from other devices (see remote.py and auth.py) ----------
-
 class LoginBody(BaseModel):
     passcode: str
 
