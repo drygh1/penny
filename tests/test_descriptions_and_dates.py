@@ -3,17 +3,17 @@ from datetime import date, datetime
 import pytest
 from fastapi.testclient import TestClient
 
-from app import importer
-from app.categorize import description_key, normalize_merchant
-from app.sync import purchase_date
+from app.money.categorize import description_key, normalize_merchant
+from app.sources import importer
+from app.sources.sync import purchase_date
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    from app import db
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.main import app
+    from app.server.main import app
     return TestClient(app, base_url="http://127.0.0.1:8000")
 
 
@@ -152,8 +152,8 @@ def test_two_identical_drinks_the_same_day_are_both_kept(client):
 
 
 def test_imported_purchase_before_simplefin_coverage_is_kept(client):
-    from app import db
-    from app.sync import upsert_transaction
+    from app.sources.sync import upsert_transaction
+    from app.storage import db
     # The export ends 10/13; SimpleFIN starts with a different $7.25 drink on 10/15.
     account = import_csv(client, "Date,Description,Amount\n10/13/2026,CORNER BAR,-7.25\n")["account_id"]
     conn = db.connect()

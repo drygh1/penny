@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from .. import db
+from ...storage import db
 from .common import fail, get_conn, has_real_data
 
 router = APIRouter()

@@ -5,17 +5,10 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 
-from .. import db, demo, simplefin
-from ..sync import behind_accounts, dropped_accounts, sync
-from .common import (
-    DESKTOP,
-    TX_SELECT,
-    backup_if_real,
-    fail,
-    get_conn,
-    has_real_data,
-    is_local,
-)
+from ...sources import simplefin
+from ...sources.sync import behind_accounts, dropped_accounts, sync
+from ...storage import db, demo
+from .common import DESKTOP, TX_SELECT, backup_if_real, fail, get_conn, has_real_data, is_local
 
 router = APIRouter()
 

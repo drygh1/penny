@@ -17,10 +17,10 @@ def tiny_png(rgb=(42, 120, 214)) -> bytes:
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    from app import db
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.main import app
+    from app.server.main import app
     c = TestClient(app, base_url="http://127.0.0.1:8000")
     c.post("/api/demo")
     return c

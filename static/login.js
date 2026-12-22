@@ -1,4 +1,4 @@
-// Signing in from another device (iPhone over Meshnet). See app/auth.py.
+// Signing in from another device (iPhone over Meshnet). See app/server/auth.py.
 
 // "Show" lets you check what you typed; it never shows a saved passcode (only a hash is kept).
 document.addEventListener("click", (e) => {

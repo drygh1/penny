@@ -43,7 +43,7 @@ build_half() {
   fi
   uv pip install --python "$venv" -q -r requirements-mac.txt
   # uvicorn finds its pieces by name at runtime, so PyInstaller needs to be told
-  # about them. Its optional speedups aren't used (see app/desktop.py), so leave them out.
+  # about them. Its optional speedups aren't used (see app/mac/desktop.py), so leave them out.
   # The developer tools' own folder goes first on PATH: under Rosetta, /usr/bin/lipo
   # and the other /usr/bin shims fail when the installed tools are Apple-chip only.
   PATH="$(xcode-select -p)/usr/bin:$PATH" arch "-$arch" "$venv/bin/pyinstaller" penny_app.py \
@@ -79,8 +79,8 @@ plutil -replace LSMinimumSystemVersion -string "12.3" "$PLIST"  # <dialog> needs
 codesign --force --deep --sign - "$APP"
 
 # Stop if anything of yours ended up in the app: a database, a log, or your
-# account details anywhere in any file (see app/share.py).
-if ! .venv-build-arm64/bin/python -m app.share "$APP"; then
+# account details anywhere in any file (see app/mac/share.py).
+if ! .venv-build-arm64/bin/python -m app.mac.share "$APP"; then
   echo "Not building the .dmg: the app has something of yours in it."
   exit 1
 fi
@@ -91,7 +91,7 @@ STAGE="$BUILD/dmg"
 mkdir -p "$STAGE"
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-.venv-build-arm64/bin/python -c "from app import share; print(share.install_note(universal=True), end='')" \
+.venv-build-arm64/bin/python -c "from app.mac import share; print(share.install_note(universal=True), end='')" \
   > "$STAGE/How to install Penny.txt"
 hdiutil create -quiet -volname Penny -srcfolder "$STAGE" -ov -format UDZO "dist/Penny-$VERSION.dmg"
 echo "Built dist/Penny-$VERSION.dmg (works on Apple chip and Intel Macs)"

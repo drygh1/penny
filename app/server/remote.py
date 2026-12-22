@@ -29,7 +29,7 @@ import subprocess
 import threading
 import time
 
-from . import db
+from ..storage import db
 
 log = logging.getLogger("penny.remote")
 

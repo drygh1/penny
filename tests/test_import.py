@@ -4,7 +4,7 @@ from datetime import date, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from app import importer
+from app.sources import importer
 
 # Layouts modeled on common bank exports.
 SINGLE_AMOUNT = """Transaction Date,Post Date,Description,Category,Type,Amount,Memo
@@ -84,10 +84,10 @@ def test_unreadable_rows_are_reported_not_fatal():
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    from app import db
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.main import app
+    from app.server.main import app
     return TestClient(app, base_url="http://127.0.0.1:8000")
 
 
@@ -153,7 +153,7 @@ Date,Description,Amount,Running Bal.
 
 
 def test_money_into_a_brokerage_without_transactions_does_not_vanish(client):
-    from app import db
+    from app.storage import db
     text = csv_for([(date.today() - timedelta(days=200), "PAYCHECK PAYROLL", 2000),
                     (date.today() - timedelta(days=100), "Withdrawal ACH VANGUARD BUY INVESTMENT", -6000)])
     mapping = client.post("/api/import/preview", json={"csv": text}).json()["mapping"]
@@ -175,7 +175,8 @@ def test_money_into_a_brokerage_without_transactions_does_not_vanish(client):
 
 
 def test_renamed_account_keeps_its_name_through_syncs(client):
-    from app import db, sync
+    from app.sources import sync
+    from app.storage import db
     text = csv_for([(date.today() - timedelta(days=3), "PINECREST GROCERY", -40)])
     mapping = client.post("/api/import/preview", json={"csv": text}).json()["mapping"]
     account_id = client.post("/api/import", json={"csv": text, "mapping": mapping,
@@ -203,7 +204,7 @@ def test_renamed_account_keeps_its_name_through_syncs(client):
 def test_brokerage_with_a_few_recent_transactions_still_counts_back(client):
     """A brokerage started reporting a 1¢ dividend and its reinvestment. That's not
     the account's history, so the deposit from savings must still carry it back."""
-    from app import db
+    from app.storage import db
     text = csv_for([(date.today() - timedelta(days=200), "PAYCHECK PAYROLL", 2000),
                     (date.today() - timedelta(days=100), "Withdrawal ACH VANGUARD BUY INVESTMENT", -6000)])
     mapping = client.post("/api/import/preview", json={"csv": text}).json()["mapping"]

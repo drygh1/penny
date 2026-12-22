@@ -5,7 +5,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel
 
-from .. import auth, db, remote
+from ...storage import db
+from .. import auth, remote
 from .common import NO_CACHE, STATIC, fail, get_conn
 
 router = APIRouter()
@@ -98,7 +99,7 @@ def remote_qr():
 
 @router.get("/api/share")
 def share_info():
-    from .. import share
+    from ...mac import share
     label, macs = share.chip()
     return {"available": share.this_app() is not None, "macs": macs}
 
@@ -106,7 +107,7 @@ def share_info():
 @router.post("/api/share")
 def share_copy():
     """A copy of Penny for a friend on the Desktop, checked for anything of yours first."""
-    from .. import share
+    from ...mac import share
     try:
         path = share.make_friend_copy()
     except (RuntimeError, subprocess.CalledProcessError, OSError) as e:

@@ -6,10 +6,10 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    from app import db
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.main import app
+    from app.server.main import app
     return TestClient(app, base_url="http://127.0.0.1:8000")
 
 
@@ -167,7 +167,7 @@ def test_card_payment_posted_days_apart_does_not_bump_net_worth(client):
     worth must not count that money twice in between."""
     import time
 
-    from app import db
+    from app.storage import db
     today = date.today()
     day = lambda n: (today - timedelta(days=n)).isoformat()
     noon = lambda n: int(time.mktime((today - timedelta(days=n)).timetuple())) + 12 * 3600
@@ -189,14 +189,15 @@ def test_card_payment_posted_days_apart_does_not_bump_net_worth(client):
 def test_transfer_from_an_app_is_not_your_own_transfer(client):
     """"Transfer from Venmo" and "Transfer from Account 10" are different merchants,
     so naming one doesn't rename the other."""
-    from app.categorize import normalize_merchant
+    from app.money.categorize import normalize_merchant
     assert normalize_merchant("DEPOSIT ACH VENMO", "Transfer from Venmo") == "venmo"
     assert normalize_merchant("From Share 10", "Transfer from Account 10") == "transfer from"
     assert normalize_merchant("To Share 70", "Transfer to Share 70") == "transfer to"
 
 
 def test_older_shared_merchant_keys_are_split(client):
-    from app import db, sync
+    from app.sources import sync
+    from app.storage import db
     client.get("/api/status")
     conn = db.connect()
     with conn:

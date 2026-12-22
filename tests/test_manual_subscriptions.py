@@ -3,7 +3,7 @@ from datetime import date, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from app.subscriptions import charge_dates
+from app.money.subscriptions import charge_dates
 
 
 def test_charge_dates_step_by_schedule():
@@ -19,10 +19,10 @@ def test_charge_dates_step_by_schedule():
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    from app import db
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.main import app
+    from app.server.main import app
     c = TestClient(app, base_url="http://127.0.0.1:8000")
     c.post("/api/demo")
     return c

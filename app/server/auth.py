@@ -12,7 +12,7 @@ import threading
 import time
 from collections import deque
 
-from . import db
+from ..storage import db
 
 COOKIE = "penny_session"
 SESSION_DAYS = 180

@@ -4,14 +4,10 @@ import json
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from .. import db, subscriptions
-from ..categorize import COLOR_SLOTS, FIXED_NAMES, LOCKED_CATEGORIES
-from .common import (
-    TX_SELECT,
-    backup_if_real,
-    fail,
-    get_conn,
-)
+from ...money import subscriptions
+from ...money.categorize import COLOR_SLOTS, FIXED_NAMES, LOCKED_CATEGORIES
+from ...storage import db
+from .common import TX_SELECT, backup_if_real, fail, get_conn
 
 router = APIRouter()
 

@@ -5,12 +5,12 @@ from pathlib import Path
 
 from fastapi import HTTPException, Request
 
-from .. import backup, db
-from ..categorize import NON_SPENDING, display_name
+from ...money.categorize import NON_SPENDING, display_name
+from ...storage import backup, db
 
 # Inside the Mac app (PyInstaller), bundled files sit under sys._MEIPASS.
-STATIC = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent.parent)) / "static"
-DESKTOP = os.environ.get("PENNY_DESKTOP") == "1"  # running as the Mac app (app/desktop.py)
+STATIC = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[3])) / "static"
+DESKTOP = os.environ.get("PENNY_DESKTOP") == "1"  # running as the Mac app (app/mac/desktop.py)
 NO_CACHE = {"Cache-Control": "no-cache"}  # browsers must check for a newer version each time
 LOCAL_CLIENTS = {"127.0.0.1", "::1"}
 

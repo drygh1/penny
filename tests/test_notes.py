@@ -46,14 +46,14 @@ def test_description_follows_a_merged_account(env):
     client.put("/api/transaction-note", json={"id": "old:1", "note": "Dinner"})
     clock["now"] += DAY
     run([account("new", 10, [tx | {"id": "2"}])])
-    from app import sync
+    from app.sources import sync
     sync.merge_accounts(db.connect(), "old", "new")
     [t] = txs(client)
     assert (t["id"], t["note"]) == ("new:2", "Dinner")
 
 
 def test_balance_only_accounts_ask_to_reconnect_only_when_simplefin_reports_it(env, monkeypatch):
-    from app import simplefin, sync
+    from app.sources import simplefin, sync
     client, clock, run, db = env
     old = clock["now"] - 10 * DAY
     wallet = account("w", 5, name="BTC Wallet") | {"balance-date": old, "org": {"name": "Coinbase"}}

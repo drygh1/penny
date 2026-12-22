@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from .. import backup, db
+from ...storage import backup, db
 from .common import backup_if_real, fail, get_conn, has_real_data
 
 router = APIRouter()

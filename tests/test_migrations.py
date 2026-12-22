@@ -3,7 +3,7 @@ import sqlite3
 
 import pytest
 
-from app import db, migrations
+from app.storage import db, migrations
 
 
 @pytest.fixture

@@ -1,4 +1,4 @@
-"""Using Penny from another device must be private: see app/remote.py and app/auth.py."""
+"""Using Penny from another device must be private: see app/server/remote.py and app/server/auth.py."""
 import pytest
 from fastapi.testclient import TestClient
 
@@ -8,7 +8,8 @@ PHONE = ("100.90.1.2", 50123)
 
 @pytest.fixture
 def setup(tmp_path, monkeypatch):
-    from app import auth, db, main, remote
+    from app.server import auth, main, remote
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
     monkeypatch.setattr(remote, "private_addresses", lambda: [MESH])
@@ -102,7 +103,7 @@ def test_settings_guard_rails(setup):
     assert mac.post("/api/remote", json={"enabled": True}).status_code == 400  # no address or passcode yet
     assert mac.post("/api/remote", json={"address": "10.5.0.2"}).status_code == 400  # not a Meshnet address here
     assert mac.post("/api/remote", json={"passcode": "short"}).status_code == 400
-    from app import db
+    from app.storage import db
     conn = db.connect()
     assert db.get_setting(conn, "remote_passcode") is None
     # The passcode is only ever stored hashed.
@@ -112,7 +113,7 @@ def test_settings_guard_rails(setup):
 
 
 def test_only_tunnel_addresses_count(monkeypatch):
-    from app import remote
+    from app.server import remote
     out = """lo0: flags=8049<UP,LOOPBACK>
 \tinet 127.0.0.1 netmask 0xff000000
 en0: flags=8863<UP,BROADCAST>
@@ -130,7 +131,8 @@ utun4: flags=8051<UP,POINTOPOINT>
 def test_copies_for_friends_are_checked_for_your_data(tmp_path, monkeypatch):
     import sqlite3
 
-    from app import db, share
+    from app.mac import share
+    from app.storage import db
     real = tmp_path / "data" / "penny.db"
     real.parent.mkdir()
     monkeypatch.setattr(db, "DB_PATH", real)

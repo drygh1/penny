@@ -8,7 +8,7 @@ import httpx
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from .. import db
+from ...storage import db
 from .common import DESKTOP, get_conn
 
 router = APIRouter()
@@ -28,7 +28,7 @@ def _version_tuple(v: str) -> tuple:
 
 @router.get("/api/update")
 def check_update(force: bool = False, conn=Depends(get_conn)):
-    from .. import __version__
+    from ... import __version__
     enabled = db.get_setting(conn, "updates_off") is None
     result = {"current": __version__, "enabled": enabled, "available": False}
     if not (DESKTOP and enabled and UPDATE_FEED):

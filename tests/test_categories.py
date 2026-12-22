@@ -4,10 +4,10 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    from app import db
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.main import app
+    from app.server.main import app
     c = TestClient(app, base_url="http://127.0.0.1:8000")
     c.post("/api/demo")
     return c
@@ -35,7 +35,7 @@ def test_add_category_takes_free_color_after_delete(client):
 
 
 def test_gray_categories_from_before_get_colors(tmp_path, monkeypatch):
-    from app import db
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
     conn = db.connect()
@@ -81,7 +81,7 @@ def test_other_websites_cannot_change_data(client):
 
 
 def test_atm_withdrawals_are_cash_but_atm_fees_are_fees():
-    from app.categorize import categorize
+    from app.money.categorize import categorize
     assert categorize("Withdrawal ATM #000000000111 WESTFIELD FEDERAL CU 100 MAIN ST SPRINGFIELD IL", -100) == "Cash"
     assert categorize("Withdrawal ATM #000000000385 MAPLETON CAFE -000123 SPRINGFIELD IL", -60) == "Cash"  # not Dining
     assert categorize("WITHDRAWAL AT ATM #000000000532ATMBANCO 2 FAIRVIEW CENTRO", -80.00) == "Cash"
@@ -90,7 +90,7 @@ def test_atm_withdrawals_are_cash_but_atm_fees_are_fees():
 
 
 def test_cash_is_added_once_to_older_databases(tmp_path, monkeypatch):
-    from app import db
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
     conn = db.connect()
@@ -174,7 +174,8 @@ def test_combining_merchants_and_separating_them_again(client):
 
 
 def test_rename_moves_everything_and_future_transactions(client):
-    from app import db, sync
+    from app.sources import sync
+    from app.storage import db
     txs = client.get("/api/transactions", params={"category": "Groceries", "limit": 1000}).json()
     slot = cats(client)["Groceries"]["color_slot"]
     merchant = txs[0]["merchant"]

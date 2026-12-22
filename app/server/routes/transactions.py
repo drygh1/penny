@@ -6,8 +6,8 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
-from .. import db
-from ..categorize import description_key, display_name, is_payment_app
+from ...money.categorize import description_key, display_name, is_payment_app
+from ...storage import db
 from .common import SPENDING_FILTER, TX_SELECT, fail, get_conn, merchant_namer
 from .spending import period_filter
 

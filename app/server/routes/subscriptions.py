@@ -5,7 +5,8 @@ from typing import Literal
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from .. import db, subscriptions
+from ...money import subscriptions
+from ...storage import db
 from .categories import bill_categories
 from .common import TX_SELECT, fail, get_conn, merchant_namer
 

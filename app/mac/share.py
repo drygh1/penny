@@ -15,7 +15,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import __version__, db
+from .. import __version__
+from ..storage import db
 
 SQLITE_HEADER = b"SQLite format 3\x00"
 RISKY_NAMES = (".db", ".db-wal", ".db-shm", ".sqlite", ".sqlite3", ".log", ".csv", ".pdf")

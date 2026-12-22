@@ -11,7 +11,7 @@ if ! curl -sf "$URL/api/status" >/dev/null; then
     exit 1
   fi
   mkdir -p data
-  nohup .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port "$PORT" >> data/penny.log 2>&1 &
+  nohup .venv/bin/uvicorn app.server.main:app --host 127.0.0.1 --port "$PORT" >> data/penny.log 2>&1 &
   # Wait up to 10 seconds for the server to come up.
   for _ in $(seq 1 40); do
     curl -sf "$URL/api/status" >/dev/null && break

@@ -10,10 +10,11 @@ DAY = 86400
 
 @pytest.fixture
 def env(tmp_path, monkeypatch):
-    from app import db, simplefin, sync
+    from app.sources import simplefin, sync
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.main import app
+    from app.server.main import app
     client = TestClient(app, base_url="http://127.0.0.1:8000")
     clock = {"now": int(time.time()) - 10 * DAY}
     monkeypatch.setattr(sync.time, "time", lambda: clock["now"])
@@ -65,7 +66,7 @@ def test_reconnected_bank_is_flagged_and_merged(env):
 
 
 def test_merge_rebuilds_the_days_the_old_balance_was_frozen(env):
-    from app.sync import merge_accounts
+    from app.sources.sync import merge_accounts
     _, _, _, db = env
     conn = db.connect()
     ts = lambda day: int(datetime.combine(date.fromisoformat(day), datetime.min.time()).timestamp()) + 12 * 3600

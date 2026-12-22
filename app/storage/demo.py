@@ -7,8 +7,8 @@ import random
 from datetime import date, datetime, timedelta
 from datetime import time as dtime
 
+from ..sources.sync import snapshot_balances, upsert_account, upsert_transaction
 from . import db
-from .sync import snapshot_balances, upsert_account, upsert_transaction
 
 DAYS = 400
 

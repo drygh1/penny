@@ -5,8 +5,8 @@ from datetime import date
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from .. import db
-from ..categorize import NON_SPENDING
+from ...money.categorize import NON_SPENDING
+from ...storage import db
 from .categories import bill_categories
 from .common import SPENDING_FILTER, TX_SELECT, fail, get_conn
 

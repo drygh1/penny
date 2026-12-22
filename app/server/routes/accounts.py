@@ -4,8 +4,8 @@ from datetime import date, timedelta
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from ..categorize import institution_words
-from ..sync import behind_accounts, dropped_accounts, merge_accounts, transfer_pairs
+from ...money.categorize import institution_words
+from ...sources.sync import behind_accounts, dropped_accounts, merge_accounts, transfer_pairs
 from .common import backup_if_real, fail, get_conn
 
 router = APIRouter()

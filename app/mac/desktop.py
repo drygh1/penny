@@ -39,7 +39,7 @@ def _earlier_data_dirs() -> list[Path]:
     except (OSError, UnicodeDecodeError):
         pass  # not there, or it's this app's own binary
     if not getattr(sys, "frozen", False):  # running from source: this checkout's own data
-        found.append(Path(__file__).resolve().parent.parent / "data")
+        found.append(Path(__file__).resolve().parents[2] / "data")
     found += [Path.home() / "penny" / "data", Path.home() / "Projects" / "penny" / "data"]
     return [d for d in dict.fromkeys(found) if (d / "penny.db").is_file() and d.resolve() != DATA_DIR.resolve()]
 
@@ -91,7 +91,7 @@ def main():
     import uvicorn
     import webview
 
-    from app.main import app
+    from ..server.main import app
 
     port = free_port()
     # Plain asyncio and h11, so the bundle needs none of uvicorn's optional extras.

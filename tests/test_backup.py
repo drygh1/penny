@@ -5,15 +5,15 @@ from datetime import datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from app import backup
+from app.storage import backup
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    from app import db
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path / "data")
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "data" / "penny.db")
-    from app.main import app
+    from app.server.main import app
     return TestClient(app, base_url="http://127.0.0.1:8000")
 
 
@@ -84,7 +84,7 @@ def test_backup_file_is_a_working_private_copy(tmp_path):
 
 def test_settings_lists_where_data_is_stored(client, tmp_path, monkeypatch):
     """Settings says where every file holding your data is, and that's where they are."""
-    from app import db
+    from app.storage import db
     monkeypatch.setattr(backup, "BACKUP_DIR", tmp_path / "backups")
     monkeypatch.delenv("PENNY_DESKTOP", raising=False)
     places = {p["kind"]: p["path"] for p in client.get("/api/data").json()["places"]}

@@ -15,10 +15,11 @@ from fastapi import BackgroundTasks, FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import auth, db, remote
+from ..sources.sync import refresh_categories
+from ..storage import db
+from . import auth, remote
 from .routes import ROUTERS
 from .routes.common import NO_CACHE, STATIC, backup_if_real, is_local
-from .sync import refresh_categories
 
 
 @asynccontextmanager

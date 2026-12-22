@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel
 
-from ..categorize import NON_SPENDING, description_key, display_name
+from ...money.categorize import NON_SPENDING, description_key, display_name
 from .common import SPENDING_FILTER, TX_SELECT, fail, get_conn, merchant_namer
 
 router = APIRouter()

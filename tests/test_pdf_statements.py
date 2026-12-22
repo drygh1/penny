@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 from fastapi.testclient import TestClient
 
-from app import pdf_statements
+from app.sources import pdf_statements
 
 MONTHLY = """Visa Signature®
 Account# 4000 1234 5678 9012
@@ -87,12 +87,12 @@ def test_unknown_pdf_is_rejected():
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    from app import db
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
     # Uploads carry the made-up statement text in place of real PDF bytes.
     monkeypatch.setattr(pdf_statements, "_lines", lambda data: data.decode().splitlines())
-    from app.main import app
+    from app.server.main import app
     return TestClient(app, base_url="http://127.0.0.1:8000")
 
 

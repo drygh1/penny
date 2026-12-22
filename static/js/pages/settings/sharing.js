@@ -4,7 +4,7 @@ import { status } from "../../state.js";
 import { $, esc } from "../../util.js";
 
 // ---------- using Penny on an iPhone (Mac side) ----------
-// See app/remote.py: off until turned on, only over Meshnet/Tailscale, passcode required.
+// See app/server/remote.py: off until turned on, only over Meshnet/Tailscale, passcode required.
 
 export async function loadShareCard() {
   $("#share-card").hidden = status.remote;

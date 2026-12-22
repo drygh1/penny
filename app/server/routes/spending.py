@@ -3,14 +3,7 @@ from datetime import date
 
 from fastapi import APIRouter, Depends
 
-from .common import (
-    INCOME_COLORS,
-    SPENDING_FILTER,
-    TX_SELECT,
-    fail,
-    get_conn,
-    merchant_namer,
-)
+from .common import INCOME_COLORS, SPENDING_FILTER, TX_SELECT, fail, get_conn, merchant_namer
 
 router = APIRouter()
 

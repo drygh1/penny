@@ -1,7 +1,7 @@
 from datetime import date, datetime, timedelta
 
-from app.categorize import categorize, normalize_merchant
-from app.subscriptions import detect
+from app.money.categorize import categorize, normalize_merchant
+from app.money.subscriptions import detect
 
 
 def tx(merchant, d: date, amount, category="Subscriptions"):
@@ -106,7 +106,7 @@ def test_bills_and_subscriptions():
 def test_page_always_loads_current_code():
     from fastapi.testclient import TestClient
 
-    from app.main import app
+    from app.server.main import app
     c = TestClient(app, base_url="http://127.0.0.1:8000")
     page = c.get("/")
     assert page.headers["cache-control"] == "no-cache"

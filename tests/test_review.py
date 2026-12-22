@@ -6,10 +6,10 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    from app import db
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.main import app
+    from app.server.main import app
     c = TestClient(app, base_url="http://127.0.0.1:8000")
     days = [3, 10, 25, 45, 200]  # three in the last 30 days, two before
     text = "Date,Description,Amount\n" + "".join(
@@ -59,10 +59,11 @@ def test_checks_survive_syncs_and_pending_charges_posting(tmp_path, monkeypatch)
     categories must follow the transaction, not the row."""
     import time
 
-    from app import db, simplefin, sync
+    from app.sources import simplefin, sync
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.main import app
+    from app.server.main import app
     client = TestClient(app, base_url="http://127.0.0.1:8000")
     now = int(time.time())
     day = 86400
@@ -175,10 +176,11 @@ def test_disconnected_bank_is_flagged_and_caught_up(tmp_path, monkeypatch):
     and once reconnected the sync reaches back far enough to fill the gap."""
     import time
 
-    from app import db, simplefin, sync
+    from app.sources import simplefin, sync
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.main import app
+    from app.server.main import app
     client = TestClient(app, base_url="http://127.0.0.1:8000")
     day = 86400
     clock = {"now": int(time.time()) - 40 * day}

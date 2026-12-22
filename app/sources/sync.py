@@ -6,8 +6,9 @@ from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from datetime import time as dtime
 
-from . import db, importer, simplefin
-from .categorize import categorize, normalize_merchant
+from ..money.categorize import categorize, normalize_merchant
+from ..storage import db
+from . import importer, simplefin
 
 DAY = 86400
 WINDOW_DAYS = 45       # SimpleFIN Bridge recommends at most 45 days per request

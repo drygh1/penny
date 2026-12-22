@@ -6,10 +6,10 @@ from fastapi.testclient import TestClient
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    from app import db
+    from app.storage import db
     monkeypatch.setattr(db, "DATA_DIR", tmp_path)
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "penny.db")
-    from app.main import app
+    from app.server.main import app
     return TestClient(app, base_url="http://127.0.0.1:8000")
 
 
@@ -62,7 +62,7 @@ class FakeResponse:
 
 
 def test_update_notice(client, monkeypatch):
-    from app.routes import updates
+    from app.server.routes import updates
     assert client.get("/api/update").json()["available"] is False  # not the Mac app: never checks
 
     import app

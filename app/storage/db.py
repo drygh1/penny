@@ -7,10 +7,10 @@ import threading
 import time
 from pathlib import Path
 
+from ..money.categorize import COLOR_SLOTS, DEFAULT_CATEGORIES, DEFAULT_COLOR_SLOTS, LATER_DEFAULT_CATEGORIES, description_key
 from . import migrations
-from .categorize import COLOR_SLOTS, DEFAULT_CATEGORIES, DEFAULT_COLOR_SLOTS, LATER_DEFAULT_CATEGORIES, description_key
 
-DATA_DIR = Path(os.environ.get("PENNY_DATA_DIR", Path(__file__).resolve().parent.parent / "data"))
+DATA_DIR = Path(os.environ.get("PENNY_DATA_DIR", Path(__file__).resolve().parents[2] / "data"))
 DB_PATH = DATA_DIR / "penny.db"
 REVIEW_START_DAYS = 30
 
