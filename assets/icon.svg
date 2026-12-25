@@ -1,12 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Penny's app icon: the "penny." wordmark on an espresso tile, on macOS's 1024px icon grid.
+       Uses Manrope (static/vendor/manrope.woff2); scripts/make_icons.py renders it to the PNGs. -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3987e5"/>
-      <stop offset="1" stop-color="#1c5cab"/>
+      <stop offset="0" stop-color="#8e5a37"/>
+      <stop offset="1" stop-color="#6a3d21"/>
     </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
   </defs>
-  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
-  <circle cx="512" cy="512" r="270" fill="none" stroke="#ffffff" stroke-width="44"/>
-  <text x="512" y="652" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif"
-        font-size="400" font-weight="700" fill="#ffffff">¢</text>
+  <rect id="plate" x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" filter="url(#shadow)"/>
+  <text x="512" y="566" text-anchor="middle" font-family="Manrope, sans-serif" font-weight="800"
+        font-size="196" letter-spacing="-6" fill="#ffffff">penny<tspan fill="#e3ab7b">.</tspan></text>
 </svg>

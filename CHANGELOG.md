@@ -7,6 +7,7 @@ a release turns that section into the release notes (see docs/releasing.md).
 
 **Looks**
 
+- **A new app icon:** the "penny." wordmark on an espresso tile, for the Dock and for iPhone home screens. If the Dock still shows the old penny drawing, remove Penny from the Dock and drag it back from Applications.
 - **A new logo:** "penny." in lowercase with a brown full stop, in place of the circle with a P.
 - **New colors:** Espresso, a latte background with a roasted-brown accent (caramel in dark mode). Income is sage and spending caramel in the charts, and they differ in lightness so they're easy to tell apart with colorblindness.
 - **A sliding tab bar:** the highlight glides to the tab you pick. It stays still if macOS's Reduce motion is on.
