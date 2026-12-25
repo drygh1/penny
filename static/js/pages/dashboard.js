@@ -250,9 +250,9 @@ function renderIncome(b) {
         </div>`).join("")
     : `<div class="empty">No income in ${periodLabel(b.period)}.</div>`;
 
-  // Slices in color-slot order, like the spending donut. Any sources past the
-  // top 10 listed (or past the 20 colors) share one gray slice.
-  const colored = sources.filter((s) => s.color_slot).sort((x, y) => x.color_slot - y.color_slot);
+  // Slices from the biggest source to the smallest, like the spending donut. Any sources
+  // past the top 10 listed (or past the 20 colors) share one gray slice, which comes last.
+  const colored = sources.filter((s) => s.color_slot).sort((x, y) => y.total - x.total);
   const slices = colored.map((s) => ({ label: s.name, value: s.total, color: css(`--series-${s.color_slot}`), merchant: s.merchant }));
   const rest = Math.round((b.income - colored.reduce((sum, s) => sum + s.total, 0)) * 100) / 100;
   if (rest > 0) {
@@ -267,12 +267,12 @@ function renderIncome(b) {
   });
 }
 
-// Donut slices go in the fixed palette order, so each color always sits
-// next to the same neighbors. Only categories without a color merge into one gray slice.
+// Donut slices go from the biggest category to the smallest, clockwise from the top.
+// Only categories without a color merge into one gray slice, which comes last.
 function drawDonut(b) {
   const byCat = Object.fromEntries(b.categories.map((c) => [c.category, c.total]));
-  const colored = categories.filter((c) => c.color_slot && byCat[c.name])
-    .sort((a, b) => a.color_slot - b.color_slot).map((c) => c.name);
+  const colored = categories.filter((c) => c.color_slot && byCat[c.name]).map((c) => c.name)
+    .sort((x, y) => byCat[y] - byCat[x]);
   const slices = colored.map((c) => ({ label: c, value: byCat[c], color: colorValue(c) }));
   const rest = b.categories.filter((c) => !colored.includes(c.category));
   if (rest.length) {

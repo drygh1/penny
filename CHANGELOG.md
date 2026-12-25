@@ -7,6 +7,7 @@ a release turns that section into the release notes (see docs/releasing.md).
 
 **Looks**
 
+- **Donuts in size order:** "Where it went" and "Where it came from" now go from the biggest slice to the smallest, clockwise from the top, matching the lists beside them.
 - **A new app icon:** the "penny." wordmark on an espresso tile, for the Dock and for iPhone home screens. If the Dock still shows the old penny drawing, remove Penny from the Dock and drag it back from Applications.
 - **A new logo:** "penny." in lowercase with a brown full stop, in place of the circle with a P.
 - **New colors:** Espresso, a latte background with a roasted-brown accent (caramel in dark mode). Income is sage and spending caramel in the charts, and they differ in lightness so they're easy to tell apart with colorblindness.
