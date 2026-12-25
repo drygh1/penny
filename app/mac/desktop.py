@@ -109,7 +109,7 @@ def main():
 
     # text_select: let people copy amounts and descriptions, as in a browser.
     webview.create_window("Penny", url, width=1280, height=860, min_size=(900, 600), text_select=True,
-                          background_color="#1a1a19" if _dark_mode() else "#fcfcfb")
+                          background_color="#141210" if _dark_mode() else "#f7f5f2")
     # Not private, so the page's small preferences (like the chart view) last between launches.
     webview.start(private_mode=False, storage_path=str(SUPPORT / "webview"))
     server.should_exit = True
