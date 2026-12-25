@@ -31,6 +31,7 @@ export async function route() {
 
   document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== `view-${view}`));
   document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.hash === `#${view}`));
+  movePill();
 
   const loaders = { settings: () => Promise.all([loadCategories(), loadImport(), status.remote ? null : loadData(),
                                                  status.remote ? null : loadUpdatesCard(), loadShareCard()]), dashboard: loadDashboard, budget: loadBudget, review: () => { keepVisible.clear(); return loadReview(); }, subscriptions: loadSubscriptions, transactions: () => { keepVisible.clear(); return loadTransactions(); }, merchants: loadMerchants, rules: loadRules, accounts: loadAccounts };
@@ -38,6 +39,24 @@ export async function route() {
   if (view === "settings") showConnectState(anchor === "connect");
   if (anchor) document.getElementById(anchor)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+// The pill behind the current tab. The first time it just appears; after that it glides.
+// With no current tab (the welcome page) it fades out where it is.
+function movePill() {
+  const pill = $(".nav-pill"), tab = $("#nav a.active");
+  if (tab) {
+    pill.style.transform = `translateX(${tab.offsetLeft}px)`;
+    pill.style.width = `${tab.offsetWidth}px`;
+  }
+  pill.style.opacity = tab ? 1 : 0;
+  if (!pill.classList.contains("glide")) requestAnimationFrame(() => pill.classList.add("glide"));
+}
+// A wider window or a review count appearing moves the tabs; the pill follows without gliding.
+const tabsMoved = new ResizeObserver(() => {
+  $(".nav-pill").classList.remove("glide");
+  movePill();
+});
+for (const el of [$("#nav"), ...document.querySelectorAll("#nav a")]) tabsMoved.observe(el);
 
 export async function refreshStatus() {
   setStatus(await api("/api/status"));

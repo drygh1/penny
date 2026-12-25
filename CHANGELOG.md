@@ -7,6 +7,7 @@ a release turns that section into the release notes (see docs/releasing.md).
 
 **Looks**
 
+- **A sliding tab bar:** the highlight glides to the tab you pick. It stays still if macOS's Reduce motion is on.
 - **No Help link in the top bar:** help is in **Settings → Help**.
 - **A plainer dashboard:** the sentence over the tiles ("You kept…" or "You spent more than…") is gone; the tiles show the numbers.
 - **Net worth moves up:** its tab now sits right after Dashboard.

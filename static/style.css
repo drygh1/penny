@@ -123,13 +123,21 @@ a { color: var(--accent); }
   width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
   background: var(--accent); color: var(--on-accent); font-size: 16px; font-weight: 800;
 }
-nav { display: flex; gap: 2px; overflow-x: auto; background: var(--surface-2); padding: 4px; border-radius: 999px; scrollbar-width: none; }
+nav { position: relative; display: flex; gap: 2px; overflow-x: auto; background: var(--surface-2); padding: 4px; border-radius: 999px; scrollbar-width: none; }
 nav a {
   padding: 7px 14px; border-radius: 999px; text-decoration: none;
   color: var(--text-2); white-space: nowrap; font-weight: 600; font-size: 14px;
 }
 nav a:hover { color: var(--text); }
-nav a.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+nav a { position: relative; z-index: 1; transition: color 0.2s; }
+nav a.active { color: var(--text); }
+/* The white pill behind the current tab. It glides to the next tab and takes its width. */
+.nav-pill {
+  position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 999px;
+  background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); opacity: 0;
+}
+.nav-pill.glide { transition: transform 0.35s cubic-bezier(0.3, 1.25, 0.5, 1), width 0.35s cubic-bezier(0.3, 1.25, 0.5, 1), opacity 0.2s; }
+@media (prefers-reduced-motion: reduce) { .nav-pill.glide, nav a { transition: none; } }
 .sync { margin-left: auto; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 
 main { max-width: 1160px; margin: 0 auto; padding: 28px 32px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
