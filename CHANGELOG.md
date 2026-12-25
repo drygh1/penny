@@ -5,6 +5,8 @@ a release turns that section into the release notes (see docs/releasing.md).
 
 ## Unreleased
 
+## 1.6 (2026-12-25)
+
 **Looks**
 
 - **Donuts in size order:** "Where it went" and "Where it came from" now go from the biggest slice to the smallest, clockwise from the top, matching the lists beside them.
