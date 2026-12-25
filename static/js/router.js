@@ -50,7 +50,30 @@ function movePill() {
   }
   pill.style.opacity = tab ? 1 : 0;
   if (!pill.classList.contains("glide")) requestAnimationFrame(() => pill.classList.add("glide"));
+  // In a narrow window the tabs scroll sideways: bring the current one into view.
+  const nav = $("#nav");
+  if (tab && (tab.offsetLeft < nav.scrollLeft || tab.offsetLeft + tab.offsetWidth > nav.scrollLeft + nav.clientWidth)) {
+    nav.scrollTo({ left: tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
+  }
 }
+
+// ← and → go to the previous or next tab, stopping at the ends. They're left alone
+// while typing or picking in a field, in an open menu or dialog, and in a table that
+// scrolls sideways, where the arrows already mean something.
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const t = e.target;
+  if (t.closest?.("input, textarea, select, [contenteditable], [role=menu]") || $("dialog[open]")) return;
+  const wrap = t.closest?.(".table-wrap");
+  if (wrap && wrap.scrollWidth > wrap.clientWidth) return;
+  const tabs = [...document.querySelectorAll("#nav a")];
+  const i = tabs.findIndex((a) => a.classList.contains("active"));
+  const next = tabs[i + (e.key === "ArrowRight" ? 1 : -1)];
+  if (i < 0 || !next) return;
+  e.preventDefault();
+  location.hash = next.hash;
+});
 // A wider window or a review count appearing moves the tabs; the pill follows without gliding.
 const tabsMoved = new ResizeObserver(() => {
   $(".nav-pill").classList.remove("glide");

@@ -5,6 +5,7 @@ a release turns that section into the release notes (see docs/releasing.md).
 
 ## Unreleased
 
+- **Arrow keys switch pages:** ← and → go to the previous or next tab in the top bar. They still work as usual in fields, menus and tables.
 - **No more bouncing:** scrolling past the top or bottom of a page no longer makes the page and the top bar spring back (macOS 13 or later).
 
 ## 1.6 (2026-12-25)
