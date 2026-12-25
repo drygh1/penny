@@ -5,6 +5,8 @@ a release turns that section into the release notes (see docs/releasing.md).
 
 ## Unreleased
 
+- **No more bouncing:** scrolling past the top or bottom of a page no longer makes the page and the top bar spring back (macOS 13 or later).
+
 ## 1.6 (2026-12-25)
 
 **Looks**
