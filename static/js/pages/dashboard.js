@@ -48,7 +48,6 @@ export async function loadDashboard() {
     ? `${Math.round((b.net / b.income) * 100)}% of income` : "";
   $("#t-networth").textContent = fmt0.format(accounts.net_worth);
   $("#t-subs").textContent = `${money(subs.monthly_total)}/mo in subscriptions & bills`;
-  $("#period-hero").innerHTML = heroLine(b, ongoing);
 
   drawFlowChart(flow);
   renderBreakdown(b);
@@ -79,18 +78,6 @@ export async function loadDashboard() {
   $("#dash-review-list").innerHTML = review.items.map((t) => itemHTML({
     title: t.name, meta: t.category, amount: money(t.amount), category: t.category, merchant: t.merchant,
   })).join("");
-}
-
-// The headline over the tiles: "You kept $2,237 of the $6,420 you made."
-function heroLine(b, ongoing) {
-  const kept = ongoing ? "So far you've kept" : "You kept";
-  const spent = ongoing ? "So far you've spent" : "You spent";
-  if (b.income > 0 && b.net >= 0)
-    return `${kept} <span class="good">${fmt0.format(b.net)}</span> of the ${fmt0.format(b.income)} you made.`;
-  if (b.income > 0)
-    return `${spent} <span class="bad">${fmt0.format(-b.net)}</span> more than the ${fmt0.format(b.income)} you made.`;
-  if (b.total > 0) return `${spent} ${fmt0.format(b.total)}.`;
-  return "Nothing here yet.";
 }
 
 // "▲ $321 vs September". Up is good for income, bad for spending.
