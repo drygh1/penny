@@ -24,9 +24,12 @@ A **Getting started** checklist on the dashboard walks you through trying the de
 your bank, and checking categories and subscriptions. Each page also has a short tip at the top
 until you click **Got it**.
 
-Once a day the app checks the newest GitHub release and shows a **Download** notice when it's newer
-than the installed version. The check is a plain request to GitHub with nothing about you or your money in it,
-and it can be turned off in **Settings → Updates**. It only works when the releases can be seen
+Once a day the app checks the newest GitHub release and shows a notice when it's newer than the
+installed version. Click **Update now** and Penny backs up your data, downloads the new version, checks
+it against the copy published on GitHub, and restarts as the new version; the old one is kept in
+`~/Library/Application Support/Penny/updates`. (If Penny isn't in your Applications folder, or the
+download can't be checked, the notice offers **Download** instead.) The check is a plain request to
+GitHub with nothing about you or your money in it, and it can be turned off in **Settings → Updates**. It only works when the releases can be seen
 without signing in to GitHub (a public repository); otherwise it quietly finds nothing.
 
 ## Install from the code instead

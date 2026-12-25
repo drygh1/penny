@@ -14,12 +14,35 @@ export async function checkForUpdate(force = false) {
     banner.innerHTML = `<div><b>Penny ${esc(u.latest)} is out.</b> You have ${esc(u.current)}.
         ${u.notes ? `<div class="meta update-notes">${esc(u.notes)}</div>` : ""}</div>
       <div class="row">
-        <a class="btn small" href="${esc(u.url)}" target="_blank" rel="noopener">Download</a>
+        ${u.can_install
+          ? `<button class="btn small" data-update-install>Update now</button>`
+          : `<a class="btn small" href="${esc(u.url)}" target="_blank" rel="noopener">Download</a>`}
         <button class="link-btn" data-update-dismiss="${esc(u.latest)}">Not now</button>
-      </div>`;
+      </div>
+      <div class="msg" id="update-progress" role="status"></div>`;
+    banner.dataset.url = u.url;
   }
   return u;
 }
+
+// "Update now": the server downloads and checks the new version, then Penny quits and
+// reopens as the new version (app/mac/updater.py). If it can't, offer the download.
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest("[data-update-install]");
+  if (!btn) return;
+  const msg = $("#update-progress");
+  btn.disabled = true;
+  msg.className = "msg";
+  msg.textContent = "Downloading and checking the new version. This takes a minute or so…";
+  try {
+    await api("/api/update/install", { method: "POST" });
+    msg.textContent = "Restarting Penny…";
+  } catch (err) {
+    btn.disabled = false;
+    msg.className = "msg error";
+    msg.innerHTML = `${esc(err.message)} <a href="${esc($("#update-banner").dataset.url)}" target="_blank" rel="noopener">Download it instead</a>`;
+  }
+});
 
 export async function loadUpdatesCard() {
   $("#updates-card").hidden = !status.desktop;

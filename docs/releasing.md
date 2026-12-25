@@ -48,3 +48,8 @@ Already using Penny? Quit it, then install this over it. Your data isn't stored 
 ```
 
 The update check only sees releases of a public repository; on a private one it quietly finds nothing.
+
+**Update now** (`app/mac/updater.py`) installs the release's `.dmg` from inside Penny. It needs the
+.dmg attached to the release (GitHub lists its SHA-256 checksum, which Penny checks the download
+against) and the version in the app's Info.plist to match the release's tag, which the build takes
+from `app/__init__.py`. Installed copies older than 1.6 only have the **Download** button.

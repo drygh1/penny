@@ -7,6 +7,10 @@ a release turns that section into the release notes (see docs/releasing.md).
 
 ## 1.6 (2026-12-25)
 
+**Updates**
+
+- **Update now:** when a new version is out, one click backs up your data, downloads and checks the new version, and restarts Penny as it. No more dragging it into Applications, and macOS no longer asks whether to open it.
+
 **Looks**
 
 - **Arrow keys switch pages:** ← and → go to the previous or next tab in the top bar. They still work as usual in fields, menus and tables.

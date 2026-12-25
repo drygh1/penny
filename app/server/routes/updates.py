@@ -8,7 +8,9 @@ import httpx
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from ...storage import db
+from ...errors import Invalid
+from ...mac import updater
+from ...storage import backup, db
 from .common import DESKTOP, get_conn
 
 router = APIRouter()
@@ -39,7 +41,7 @@ def check_update(force: bool = False, conn=Depends(get_conn)):
             r.raise_for_status()
             release = r.json()
             latest = {"version": release.get("tag_name", "").lstrip("v"), "url": release.get("html_url", ""),
-                      "notes": (release.get("body") or "")[:600]}
+                      "notes": (release.get("body") or "")[:600], "download": updater.release_download(release)}
         except Exception:
             latest = None  # offline, or no public releases yet: try again tomorrow
         with conn:
@@ -49,8 +51,26 @@ def check_update(force: bool = False, conn=Depends(get_conn)):
     latest = json.loads(db.get_setting(conn, "update_latest") or "null")
     if latest and _version_tuple(latest["version"]) > _version_tuple(__version__) \
             and db.get_setting(conn, "update_dismissed") != latest["version"]:
-        result |= {"available": True, "latest": latest["version"], "url": latest["url"], "notes": latest["notes"]}
+        result |= {"available": True, "latest": latest["version"], "url": latest["url"], "notes": latest["notes"],
+                   # "Update now" needs a checked download and an app Penny is allowed to replace.
+                   "can_install": bool(latest.get("download") and updater.running_app())}
     return result
+
+
+@router.post("/api/update/install")
+def install_update(conn=Depends(get_conn)):
+    """Download the newest version, check it, and restart into it (see app/mac/updater.py)."""
+    from ... import __version__
+    latest = json.loads(db.get_setting(conn, "update_latest") or "null")
+    if not (DESKTOP and latest and _version_tuple(latest["version"]) > _version_tuple(__version__)):
+        raise Invalid("There's no newer version to install.")
+    if not latest.get("download"):
+        raise Invalid("This release can't be installed from inside Penny. Use Download instead.")
+    if not updater.running_app():
+        raise Invalid(updater.CANNOT_REPLACE)
+    backup.backup_if_real(conn, "before-update")
+    updater.install(latest["download"], latest["version"])
+    return {"ok": True}
 
 
 class UpdateSettingsBody(BaseModel):

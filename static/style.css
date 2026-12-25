@@ -533,6 +533,8 @@ table.tx { width: 100%; border-collapse: collapse; }
 .feature-card .avatar { background: rgba(255, 255, 255, 0.12); color: var(--feature-ink); }
 .feature-card .btn { align-self: flex-start; margin-top: 12px; }
 .update-notes { white-space: pre-line; margin-top: 4px; }
+#update-progress { flex-basis: 100%; margin: 0; }
+#update-progress:empty { display: none; }
 #connect details { margin: 12px 0; }
 #connect summary { cursor: pointer; color: var(--accent); font-size: 14px; }
 .walkthrough li { margin: 12px 0; }
