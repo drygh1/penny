@@ -582,8 +582,6 @@ table.tx { width: 100%; border-collapse: collapse; }
 .start-options .card { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .start-options h2 { margin: 0; }
 .start-options p { margin: 0; }
-.help-link { font-size: 14px; color: var(--accent); text-decoration: none; }
-.help-link:hover { text-decoration: underline; }
 .faq-card details { border-top: 1px solid var(--border); padding: 10px 0; }
 .faq-card summary { cursor: pointer; font-weight: 500; color: var(--text); }
 .faq-card details p { margin: 8px 0 0; color: var(--text-2); font-size: 14px; }
