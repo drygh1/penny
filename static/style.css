@@ -122,11 +122,9 @@ a { color: var(--accent); }
   display: flex; align-items: center; gap: 24px;
   padding: 14px 32px; background: var(--page); border-bottom: 1px solid var(--border);
 }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
-.brand-mark {
-  width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--accent); color: var(--on-accent); font-size: 16px; font-weight: 800;
-}
+/* The wordmark: "penny" in lowercase with a full stop in the accent color. */
+.brand { font-weight: 800; font-size: 22px; letter-spacing: -0.03em; white-space: nowrap; }
+.brand-dot { color: var(--accent); }
 nav { position: relative; display: flex; gap: 2px; overflow-x: auto; background: var(--surface-2); padding: 4px; border-radius: 999px; scrollbar-width: none; }
 nav a {
   padding: 7px 14px; border-radius: 999px; text-decoration: none;
