@@ -5,6 +5,11 @@ a release turns that section into the release notes (see docs/releasing.md).
 
 ## Unreleased
 
+**Looks**
+
+- **A plainer dashboard:** the sentence over the tiles ("You kept…" or "You spent more than…") is gone; the tiles show the numbers.
+- **Net worth moves up:** its tab now sits right after Dashboard.
+
 **Behind the scenes**
 
 - The code is reorganized so each part of Penny lives in its own files. Nothing you see changes.

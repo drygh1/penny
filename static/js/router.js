@@ -20,7 +20,7 @@ import { $, esc, money } from "./util.js";
 
 // ---------- routing ----------
 
-const VIEWS = ["dashboard", "budget", "review", "subscriptions", "transactions", "merchants", "rules", "accounts", "settings"];
+const VIEWS = ["dashboard", "accounts", "budget", "review", "subscriptions", "transactions", "merchants", "rules", "settings"];
 
 // "#settings/connect" shows Settings and scrolls to the element with id "connect".
 export async function route() {
