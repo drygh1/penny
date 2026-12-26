@@ -10,6 +10,7 @@ is left where it was.
 """
 import logging
 import os
+import platform
 import re
 import socket
 import sqlite3
@@ -92,6 +93,7 @@ def main():
     import webview
 
     from ..server.main import app
+    from .scrolling import scrolling_blocked
 
     port = free_port()
     # Plain asyncio and h11, so the bundle needs none of uvicorn's optional extras.
@@ -108,8 +110,10 @@ def main():
             time.sleep(0.1)
 
     # text_select: let people copy amounts and descriptions, as in a browser.
-    webview.create_window("Penny", url, width=1280, height=860, min_size=(900, 600), text_select=True,
-                          background_color="#141210" if _dark_mode() else "#f7f5f2")
+    window = webview.create_window("Penny", url, width=1280, height=860, min_size=(900, 600), text_select=True,
+                                   background_color="#141210" if _dark_mode() else "#f7f5f2")
+    if scrolling_blocked(platform.mac_ver()[0]):  # the bounce comes back, but the page scrolls
+        window.events.loaded += lambda: window.load_css("html, body { overscroll-behavior: auto !important; }")
     # Not private, so the page's small preferences (like the chart view) last between launches.
     webview.start(private_mode=False, storage_path=str(SUPPORT / "webview"))
     server.should_exit = True

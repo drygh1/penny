@@ -5,6 +5,10 @@ a release turns that section into the release notes (see docs/releasing.md).
 
 ## Unreleased
 
+## 1.6.1 (2026-12-25)
+
+- **Scrolling works on older macOS again:** in 1.6, pages could refuse to scroll on macOS versions before 27. Those Macs get the bounce at the top and bottom of the page back; macOS 27 and later still don't bounce.
+
 ## 1.6 (2026-12-25)
 
 **Updates**
